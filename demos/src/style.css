@@ -1,0 +1,73 @@
+/* Styles globaux uniquement : le JSX des démos est cité tel quel dans les slides, on n'y ajoute pas de classes. */
+:root {
+  --encre: #1f2747;
+  --texte: #3e4560;
+  --bleu: #4b5ea6;
+  --bleu-clair: #e3e7f5;
+  --corail: #e5605f;
+  --jaune: #f5c842;
+  --papier: #fbf8f3;
+  --sable: #f1ece4;
+  font-family: 'Rubik', system-ui, sans-serif;
+  color: var(--texte);
+  background: var(--papier);
+  line-height: 1.5;
+}
+body { margin: 0; }
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
+::selection { background: var(--jaune); color: var(--encre); }
+
+h1, h2, h3 { color: var(--encre); line-height: 1.15; letter-spacing: -0.02em; }
+h1 { font-size: 1.6rem; margin: 0.4rem 0 1.2rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+strong { color: var(--encre); }
+a { color: var(--bleu); text-underline-offset: 0.2em; }
+a[aria-current='page'] { color: var(--encre); font-weight: 600; text-decoration-color: var(--corail); }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 0.75rem; }
+
+code { font-family: ui-monospace, 'Source Code Pro', monospace; font-size: 0.88em; background: var(--sable); color: var(--encre); padding: 0.05em 0.35em; border-radius: 4px; }
+pre { background: #1a1b2e; color: var(--bleu-clair); padding: 0.9rem 1rem; border-radius: 0.75rem; overflow-x: auto; font-size: 0.85rem; }
+pre code { background: none; color: inherit; padding: 0; }
+
+/* Boutons en pilule, comme les démos interactives des slides */
+button {
+  font: inherit; font-size: 0.85rem; font-weight: 600;
+  padding: 0.35rem 1rem; border-radius: 2rem; cursor: pointer;
+  background: var(--encre); color: #fff; border: 2px solid var(--encre);
+  transition: transform 0.15s, background-color 0.15s, border-color 0.15s;
+}
+button:hover:not(:disabled) { background: var(--bleu); border-color: var(--bleu); }
+button:active:not(:disabled) { transform: scale(0.96); }
+button:disabled { background: #fff; color: #8a91ad; border-color: var(--bleu-clair); cursor: not-allowed; }
+:is(button, a, input, select, textarea, summary):focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
+
+/* Champs */
+label { display: block; margin-block: 0.5rem; color: var(--encre); font-weight: 500; }
+input:not([type='checkbox'], [type='radio']), select, textarea {
+  font: inherit; font-size: 0.9rem; color: var(--texte); background: #fff;
+  padding: 0.3rem 0.6rem; border: 1.5px solid #d3d9ee; border-radius: 0.5rem;
+}
+:is(input, select, textarea):focus { border-color: var(--bleu); }
+:is(input, select, textarea)[aria-invalid='true'] { border-color: var(--corail); }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--bleu); }
+
+/* Listes à puces : chaque élément devient une ligne de carte */
+ul { list-style: none; padding: 0; margin-block: 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+ul > li { background: #fff; border-radius: 0.6rem; padding: 0.45rem 0.75rem; box-shadow: 0 6px 20px -14px rgba(31, 39, 71, 0.5); }
+nav ul { flex-direction: row; flex-wrap: wrap; margin: 0; }
+ol { padding-left: 1.4rem; }
+ol > li { margin-block: 0.35rem; }
+ol > li::marker { color: var(--corail); font-weight: 600; }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; }
+dt { font-weight: 600; color: var(--encre); }
+dd { margin: 0; }
+details { background: #fff; border-radius: 0.6rem; padding: 0.5rem 0.75rem; }
+summary { cursor: pointer; font-weight: 600; color: var(--encre); }
+
+.carte { border-radius: 1rem; padding: 1rem 1.2rem; margin-block: 1rem; background: #fff; box-shadow: 0 14px 40px -24px rgba(31, 39, 71, 0.45); }
+.erreur { color: #b42318; font-weight: 500; }
+.objectif { background: var(--bleu-clair); border-left: 4px solid var(--bleu); border-radius: 0.5rem; padding: 0.7rem 1rem; margin: -0.4rem 0 1.2rem; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 600; color: var(--encre); font-size: 1.05rem; padding: 0; margin-bottom: 0.5rem; }
