@@ -1,25 +1,9 @@
-import { useAuth } from 'react-oidc-context'
 import { NavLink } from 'react-router'
-import { usePermissions } from '../auth/permissions'
 import { useEnLigne } from '../hooks/useEnLigne'
 
 export function EnTete() {
-  const auth = useAuth()
-  const { roles } = usePermissions()
   const enLigne = useEnLigne()
-
-  // Le jeton contient aussi des rôles techniques de Keycloak (offline_access…) : on n'affiche que les rôles métier
-  const rolesMetier = roles.filter((role) => role === 'lecteur' || role === 'gestionnaire')
-  let rolesAffiches = rolesMetier.join(', ')
-  if (rolesMetier.length === 0) rolesAffiches = 'aucun rôle'
-
-  // void : on lance la redirection vers Keycloak sans attendre, la page va de toute façon changer
-  function seConnecter() {
-    void auth.signinRedirect()
-  }
-  function seDeconnecter() {
-    void auth.signoutRedirect()
-  }
+  // TODO TP6 étape 2 : lire la session avec useAuth() (react-oidc-context) et les rôles avec usePermissions() (../auth/permissions)
 
   return (
     <header>
@@ -30,22 +14,9 @@ export function EnTete() {
         <NavLink to="/formations">Formations</NavLink>
       </nav>
       {!enLigne && <p role="status">Hors ligne : les modifications ne seront pas enregistrées.</p>}
-      <div>
-        {auth.isAuthenticated ? (
-          <>
-            <span>
-              {auth.user?.profile.preferred_username} ({rolesAffiches})
-            </span>
-            <button type="button" onClick={seDeconnecter}>
-              Se déconnecter
-            </button>
-          </>
-        ) : (
-          <button type="button" onClick={seConnecter}>
-            Se connecter
-          </button>
-        )}
-      </div>
+      {/* TODO TP6 étape 2 (voir ENONCE.md) :
+          - personne de connecté : un bouton « Se connecter » qui appelle auth.signinRedirect()
+          - connecté : « nom (rôles) », puis un bouton « Se déconnecter » qui appelle auth.signoutRedirect() */}
     </header>
   )
 }

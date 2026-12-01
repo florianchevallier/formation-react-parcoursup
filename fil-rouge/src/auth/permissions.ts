@@ -2,43 +2,29 @@ import { useAuth } from 'react-oidc-context'
 
 export type PermissionAction = 'formation:lire' | 'formation:modifier'
 
-const permissionsParRole: Record<string, PermissionAction[]> = {
-  lecteur: ['formation:lire'],
-  gestionnaire: ['formation:lire', 'formation:modifier'],
-}
+// TODO TP6 étape 1 : la table des rôles → actions (lecteur → lire ; gestionnaire → lire + modifier)
 
-interface ChargeJwt {
-  realm_access?: { roles?: string[] }
-  resource_access?: Record<string, { roles?: string[] }>
-}
-
-// Décode la partie centrale du JWT (base64url → JSON). Lecture seule : la signature est vérifiée par le back.
-function lireCharge(jeton: string | undefined): ChargeJwt {
-  if (!jeton) return {}
-  try {
-    const base64 = jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const octets = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-    return JSON.parse(new TextDecoder().decode(octets)) as ChargeJwt
-  } catch {
-    return {}
-  }
-}
-
-/** Lit les rôles Keycloak (realm_access.roles) dans le jeton d'accès. */
+/** TODO TP6 étape 1 : décoder la 2e partie du JWT (base64url → JSON) et renvoyer realm_access.roles ; [] si absent ou illisible. */
 export function rolesDuJeton(jeton: string | undefined): string[] {
-  return lireCharge(jeton).realm_access?.roles ?? []
+  void jeton
+  return []
 }
 
-/** Bonus 1 : rôles propres à un client Keycloak (resource_access.<client>.roles). */
+/** TODO TP6 bonus 1 : resource_access.<client>.roles ; [] si absent ou illisible. */
 export function rolesClientDuJeton(jeton: string | undefined, client: string): string[] {
-  return lireCharge(jeton).resource_access?.[client]?.roles ?? []
+  void jeton
+  void client
+  return []
 }
 
+/** TODO TP6 étape 1 : vrai si l'un des rôles donne droit à l'action (en passant par la table). */
 export function aLaPermission(roles: string[], action: PermissionAction): boolean {
-  // ?. : le jeton contient aussi des rôles techniques (offline_access…) absents de la table
-  return roles.some((role) => permissionsParRole[role]?.includes(action))
+  void roles
+  void action
+  return true
 }
 
+// Déjà écrit : les composants demandent « l'utilisateur peut-il modifier ? », sans connaître les rôles.
 export function usePermissions() {
   const roles = rolesDuJeton(useAuth().user?.access_token)
 
