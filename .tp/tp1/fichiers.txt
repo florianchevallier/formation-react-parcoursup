@@ -1,0 +1,9 @@
+# Fichiers de fil-rouge/ présents au TP1 (début et corrigé) : la plus petite appli React possible.
+src/App.tsx
+src/components/TableFormations.tsx
+src/index.css
+src/main.tsx
+src/test/setup.ts
+src/tests/tp1-bonus.test.tsx
+src/tests/tp1-liste.test.tsx
+src/types.ts

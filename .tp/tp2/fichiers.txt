@@ -1,0 +1,13 @@
+# Fichiers de fil-rouge/ présents au TP2 (début et corrigé) : TP1 + les filtres.
+src/App.tsx
+src/components/ListeFiltrable.tsx
+src/components/TableFormations.tsx
+src/components/filtrer.ts
+src/index.css
+src/main.tsx
+src/test/setup.ts
+src/tests/tp1-bonus.test.tsx
+src/tests/tp1-liste.test.tsx
+src/tests/tp2-bonus.test.tsx
+src/tests/tp2-filtres.test.tsx
+src/types.ts
