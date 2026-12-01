@@ -3,7 +3,6 @@ import { englishStringTranslator, TranslatableString, type CustomValidator, type
 import { customizeValidator } from '@rjsf/validator-ajv8'
 import localizeFr from 'ajv-i18n/localize/fr'
 import type { Formation } from '../types'
-import { widgets } from './widgets'
 
 // Validateur créé une fois au chargement du module, messages d'erreur AJV traduits en français.
 const validator = customizeValidator({}, localizeFr)
@@ -48,7 +47,6 @@ export function FormationForm({ schema, uiSchema, formData, disabled, onSubmit }
       formData={formData}
       validator={validator}
       customValidate={verifier}
-      widgets={widgets}
       translateString={traduire}
       disabled={disabled}
       noHtml5Validate
