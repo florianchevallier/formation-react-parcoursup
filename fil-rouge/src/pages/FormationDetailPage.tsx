@@ -1,14 +1,11 @@
 import { Link, useParams } from 'react-router'
 import { HttpError } from '../api/fetchWrapper'
-import { usePermissions } from '../auth/permissions'
-import { HtmlSain } from '../components/HtmlSain'
 import { useFormation } from '../hooks/formations'
 import NotFoundPage from './NotFoundPage'
 
 export default function FormationDetailPage() {
   const { mode, id = '' } = useParams()
   const etat = useFormation(id)
-  const { peut } = usePermissions()
 
   // Bonus TP3 : useParams ne renvoie que des string | undefined, rien ne garantit que :mode est valide.
   // Le test vient après les hooks (règle des hooks : jamais de return avant un hook).
@@ -38,8 +35,6 @@ export default function FormationDetailPage() {
         <dt>Mots-clés</dt>
         <dd>{f.motsCles.join(', ') || '—'}</dd>
       </dl>
-      <HtmlSain html={f.description} />
-      {peut('formation:modifier') && <Link to="edition">Modifier</Link>}
       <p>
         <Link to="/formations">Retour à la liste</Link>
       </p>

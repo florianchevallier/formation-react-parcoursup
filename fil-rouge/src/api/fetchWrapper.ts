@@ -18,49 +18,38 @@ export interface OptionsFetchWrapper {
   surNonAutorise?: () => Promise<void>
 }
 
+// TODO TP5 (voir ENONCE.md, « À faire ») :
+// 1. Une fonction interne requete<T>(chemin, init) partagée par get et patch.
+// 2. En-têtes : Accept: application/json ; Content-Type: application/json s'il y a un corps ;
+//    Authorization: Bearer <jeton> si lireJeton() renvoie un jeton (appelée à chaque requête).
+// 3. patch<T>(chemin, donnees) : méthode PATCH, corps JSON.stringify(donnees).
+// 4. Un 204 n'a pas de corps : ne pas le lire.
+// 5. Une réponse d'erreur qui n'est pas du JSON (502 en texte) donne quand même une HttpError.
+// 6. Le signal reste transmis à fetch.
+// Bonus (ENONCE.md) : post, delaiMs, surNonAutorise
 export function creerFetchWrapper(baseUrl: string, lireJeton: () => string | undefined, options: OptionsFetchWrapper = {}) {
-  async function requete<T>(chemin: string, init: RequestInit = {}, rejouee = false): Promise<T> {
-    const headers = new Headers(init.headers)
-    headers.set('Accept', 'application/json')
-    if (init.body) headers.set('Content-Type', 'application/json')
-    // Lu à chaque requête : le jeton change quand Keycloak le renouvelle
-    const jeton = lireJeton()
-    if (jeton) headers.set('Authorization', `Bearer ${jeton}`)
-
-    // Bonus 2 : la requête s'arrête au premier des deux, le signal de l'appelant ou le minuteur
-    let signal = init.signal
-    if (options.delaiMs) {
-      const minuteur = AbortSignal.timeout(options.delaiMs)
-      if (signal) signal = AbortSignal.any([signal, minuteur])
-      else signal = minuteur
-    }
-
-    const reponse = await fetch(`${baseUrl}${chemin}`, { ...init, headers, signal })
-
-    // Un 204 n'a pas de corps ; une page d'erreur en texte (502) n'est pas du JSON : corps vaut alors undefined
-    let corps: unknown = undefined
-    if (reponse.status !== 204) corps = await reponse.json().catch(() => undefined)
-
-    // Bonus 3 : un seul essai de plus, sinon une boucle infinie si le renouvellement échoue
-    if (reponse.status === 401 && options.surNonAutorise && !rejouee) {
-      await options.surNonAutorise()
-      return requete<T>(chemin, init, true)
-    }
-    if (!reponse.ok) {
-      const erreurApi = corps as { message?: string } | undefined
-      const message = erreurApi?.message ?? reponse.statusText
-      throw new HttpError(reponse.status, message, corps)
-    }
-    return corps as T
-  }
-
+  void lireJeton
+  void options
   return {
-    get: <T>(chemin: string, signal?: AbortSignal) => requete<T>(chemin, { signal }),
-    patch: <T>(chemin: string, donnees: unknown, signal?: AbortSignal) =>
-      requete<T>(chemin, { method: 'PATCH', body: JSON.stringify(donnees), signal }),
-    // Bonus 1
-    post: <T>(chemin: string, donnees: unknown, signal?: AbortSignal) =>
-      requete<T>(chemin, { method: 'POST', body: JSON.stringify(donnees), signal }),
+    // Version de départ : pas d'en-têtes, et reponse.json() échoue si le corps n'est pas du JSON.
+    get: async <T>(chemin: string, signal?: AbortSignal): Promise<T> => {
+      const reponse = await fetch(`${baseUrl}${chemin}`, { signal })
+      const corps = await reponse.json()
+      if (!reponse.ok) throw new HttpError(reponse.status, corps.message ?? reponse.statusText, corps)
+      return corps as T
+    },
+    patch: async <T>(chemin: string, donnees: unknown, signal?: AbortSignal): Promise<T> => {
+      void chemin
+      void donnees
+      void signal
+      throw new Error('TODO TP5 : patch')
+    },
+    post: async <T>(chemin: string, donnees: unknown, signal?: AbortSignal): Promise<T> => {
+      void chemin
+      void donnees
+      void signal
+      throw new Error('TODO TP5 bonus : post')
+    },
   }
 }
 
