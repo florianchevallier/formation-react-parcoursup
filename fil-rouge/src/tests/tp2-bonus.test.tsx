@@ -48,12 +48,9 @@ describe('TP2 bonus · ListeFiltrable', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
-  // Bonus 4 : ce test-ci, c'est vous qui l'écrivez (voir ENONCE.md).
-  it('bonus 4 : chercher « tarbes » ne laisse qu’une ligne de formation dans la table', async () => {
-    const user = rendre()
-    await user.type(screen.getByRole('searchbox', { name: 'Rechercher' }), 'tarbes')
-    // 2 lignes : l'en-tête et la formation de Tarbes
-    expect(screen.getAllByRole('row')).toHaveLength(2)
-    expect(screen.getByRole('row', { name: /IUT de Tarbes/ })).toBeInTheDocument()
-  })
+  // Bonus 4 : ce test-ci, c'est vous qui l'écrivez (voir ENONCE.md). Remplacez it.todo par it, puis :
+  // 1. const user = rendre()
+  // 2. tapez « tarbes » dans le champ « Rechercher » (await user.type, comme dans les tests au-dessus)
+  // 3. vérifiez qu'il reste 2 lignes dans la table (l'en-tête + la formation de Tarbes) : screen.getAllByRole('row')
+  it.todo('bonus 4 : chercher « tarbes » ne laisse qu’une ligne de formation dans la table')
 })

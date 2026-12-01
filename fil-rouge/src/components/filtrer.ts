@@ -3,24 +3,14 @@ import type { Formation, Mode } from '../types'
 export interface Filtres {
   texte: string
   mode: Mode | 'tous'
-  publieesSeulement?: boolean // bonus 2
+  publieesSeulement?: boolean // bonus 2 (voir ENONCE.md) : true = écarter les brouillons
 }
 
-// Enlève accents et majuscules : « Génie » devient « genie »
-function simplifier(s: string): string {
-  return s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-}
-
-// Une formation est gardée si elle passe les trois filtres
-function garder(f: Formation, filtres: Filtres): boolean {
-  if (filtres.mode !== 'tous' && f.mode !== filtres.mode) return false
-  if (filtres.publieesSeulement && f.statut !== 'publiee') return false
-  const recherche = simplifier(filtres.texte.trim())
-  const ouChercher = simplifier(f.intitule + ' ' + f.etablissement + ' ' + f.ville)
-  return ouChercher.includes(recherche)
-}
-
-// Fonction pure : renvoie un nouveau tableau, ne modifie pas celui reçu
+// TODO TP2 : renvoyer les formations qui passent les deux filtres (avec formations.filter, qui crée un nouveau tableau)
+// - mode : 'tous' = pas de filtre, sinon f.mode doit être égal à filtres.mode
+// - texte : cherché dans l'intitulé, l'établissement ou la ville, sans tenir compte des majuscules ni des accents.
+//   Pour enlever accents et majuscules : s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 export function filtrerFormations(formations: Formation[], filtres: Filtres): Formation[] {
-  return formations.filter((f) => garder(f, filtres))
+  void filtres // évite l'erreur « paramètre inutilisé » tant que le TODO n'est pas fait : supprimez cette ligne
+  return formations
 }
