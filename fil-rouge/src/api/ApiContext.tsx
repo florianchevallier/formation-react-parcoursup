@@ -1,5 +1,4 @@
 import { createContext, use, useMemo, type ReactNode } from 'react'
-import { useAuth } from 'react-oidc-context'
 import { API_URL } from './config'
 import { creerFetchWrapper } from './fetchWrapper'
 import { creerApi, type Api } from './formations'
@@ -8,8 +7,8 @@ import { creerApi, type Api } from './formations'
 export const ApiContext = createContext<Api | null>(null)
 
 export function ApiProvider({ children }: { children: ReactNode }) {
-  const jeton = useAuth().user?.access_token
-  const api = useMemo(() => creerApi(creerFetchWrapper(API_URL, () => jeton)), [jeton])
+  // Pas encore de connexion : aucun jeton. Au TP6, le jeton viendra de Keycloak (useAuth).
+  const api = useMemo(() => creerApi(creerFetchWrapper(API_URL, () => undefined)), [])
   // React 19 : <Context> s'utilise directement comme provider (plus besoin de .Provider)
   return <ApiContext value={api}>{children}</ApiContext>
 }
