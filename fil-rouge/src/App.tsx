@@ -1,17 +1,13 @@
-import { Suspense } from 'react'
-import { Outlet } from 'react-router'
-import { EnTete } from './components/EnTete'
+// Les données : 5 formations écrites en clair dans mock-api/data.ts (à la racine du dépôt), tableau formationsInitiales.
+// Pour l'instant on les importe directement ; au TP4, elles viendront de l'API.
+import { formationsInitiales } from '../../mock-api/data'
+import { ListeFiltrable } from './components/ListeFiltrable'
 
-// Layout de la route racine : l'en-tête reste affiché, seules les pages enfants changent dans <Outlet />.
 export default function App() {
   return (
-    <>
-      <EnTete />
-      <main>
-        <Suspense fallback={<p>Chargement de la page…</p>}>
-          <Outlet />
-        </Suspense>
-      </main>
-    </>
+    <main>
+      <h1>Formations</h1>
+      <ListeFiltrable formations={formationsInitiales} />
+    </main>
   )
 }

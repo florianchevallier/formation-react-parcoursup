@@ -1,8 +1,14 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import type { Formation } from '../types'
 
-export function TableFormations({ formations }: { formations: Formation[] }) {
+interface Props {
+  formations: Formation[]
+  // TP2b : facultatives. Sans elles, la table reste celle du TP1, sans colonne « Favori ».
+  favoris?: string[]
+  onBasculerFavori?: (id: string) => void
+}
+
+export function TableFormations({ formations, favoris = [], onBasculerFavori }: Props) {
   // Bonus 2 : le state garde le choix de tri, pas les données. Les hooks avant tout retour anticipé.
   const [tri, setTri] = useState<'none' | 'ascending' | 'descending'>('none')
 
@@ -37,19 +43,26 @@ export function TableFormations({ formations }: { formations: Formation[] }) {
             </button>
           </th>
           <th scope="col">Statut</th>
+          {onBasculerFavori && <th scope="col">Favori</th>}
         </tr>
       </thead>
       <tbody>
         {lignes.map((f) => (
           // key = identifiant métier, jamais l'index du tableau
           <tr key={f.id}>
-            <td>
-              <Link to={`/formations/${f.mode}/${f.type}/${f.id}`}>{f.intitule}</Link>
-            </td>
+            <td>{f.intitule}</td>
             <td>{f.etablissement}</td>
             <td>{f.ville}</td>
             <td>{f.places}</td>
             <td>{f.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</td>
+            {onBasculerFavori && (
+              <td>
+                {/* aria-pressed : un bouton à deux états, enfoncé quand la formation est en favori */}
+                <button type="button" aria-pressed={favoris.includes(f.id)} onClick={() => onBasculerFavori(f.id)}>
+                  Favori
+                </button>
+              </td>
+            )}
           </tr>
         ))}
       </tbody>
