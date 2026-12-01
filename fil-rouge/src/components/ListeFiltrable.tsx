@@ -1,4 +1,5 @@
-import { useState, type ChangeEvent } from 'react'
+import type { ChangeEvent } from 'react'
+import { useFiltresUrl } from '../hooks/useFiltresUrl'
 import type { Formation } from '../types'
 import { filtrerFormations, type Filtres } from './filtrer'
 import { TableFormations } from './TableFormations'
@@ -6,8 +7,9 @@ import { TableFormations } from './TableFormations'
 const AUCUN_FILTRE: Filtres = { texte: '', mode: 'tous', publieesSeulement: false }
 
 export function ListeFiltrable({ formations }: { formations: Formation[] }) {
-  // Un seul state : les filtres choisis par l'utilisateur
-  const [filtres, setFiltres] = useState<Filtres>(AUCUN_FILTRE)
+  // TP4b : les filtres choisis par l'utilisateur sont rangés dans l'URL (voir hooks/useFiltresUrl.ts).
+  // Le hook a la même forme que useState : le reste du composant ne change pas.
+  const [filtres, setFiltres] = useFiltresUrl()
 
   // Tout le reste se calcule à chaque rendu : pas de second state, pas de useEffect
   const visibles = filtrerFormations(formations, filtres)
