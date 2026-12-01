@@ -1,7 +1,11 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import type { Formation } from '../types'
 
+// TODO TP2b : deux props de plus, facultatives (la table du TP1 et ses tests s'en passent) :
+// - favoris?: string[]                       les ids des formations en favori
+// - onBasculerFavori?: (id: string) => void  à appeler au clic sur le bouton d'une ligne
+// Seulement quand onBasculerFavori est fourni : une colonne « Favori » avec, sur chaque ligne,
+// un bouton « Favori » et aria-pressed (true si l'id de la formation est dans favoris).
 export function TableFormations({ formations }: { formations: Formation[] }) {
   // Bonus 2 : le state garde le choix de tri, pas les données. Les hooks avant tout retour anticipé.
   const [tri, setTri] = useState<'none' | 'ascending' | 'descending'>('none')
@@ -43,9 +47,7 @@ export function TableFormations({ formations }: { formations: Formation[] }) {
         {lignes.map((f) => (
           // key = identifiant métier, jamais l'index du tableau
           <tr key={f.id}>
-            <td>
-              <Link to={`/formations/${f.mode}/${f.type}/${f.id}`}>{f.intitule}</Link>
-            </td>
+            <td>{f.intitule}</td>
             <td>{f.etablissement}</td>
             <td>{f.ville}</td>
             <td>{f.places}</td>
