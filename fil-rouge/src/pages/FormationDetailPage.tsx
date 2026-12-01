@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { HttpError } from '../api/fetchWrapper'
 import { usePermissions } from '../auth/permissions'
-import { HtmlSain } from '../components/HtmlSain'
 import { useFormation } from '../hooks/formations'
 import NotFoundPage from './NotFoundPage'
 
@@ -38,7 +37,6 @@ export default function FormationDetailPage() {
         <dt>Mots-clés</dt>
         <dd>{f.motsCles.join(', ') || '—'}</dd>
       </dl>
-      <HtmlSain html={f.description} />
       {peut('formation:modifier') && <Link to="edition">Modifier</Link>}
       <p>
         <Link to="/formations">Retour à la liste</Link>
