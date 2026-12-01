@@ -42,8 +42,10 @@ npm test -w fil-rouge -- tp1-liste   # rouge au départ, vert à la fin
 |---|---|---|
 | 1 | J1 | Liste des formations (composant, props, `key`) |
 | 2 | J1 | Filtre et formulaire contrôlé |
+| 2b | J1 | Pour ceux qui finissent vite : des favoris (state remonté, tableau immuable) |
 | 3 | J2 | Routage React Router 8 (layout, paramètres, lazy, 404) |
 | 4 | J2 | Hook personnalisé et contexte |
+| 4b | J2 | Pour ceux qui finissent vite : les filtres dans l'URL (`useSearchParams`) |
 | 5 | J3 | FetchWrapper typé avec Bearer |
 | 6 | J3 | Routes protégées par rôle Keycloak |
 | 7 | J3 | Formulaire RJSF chargé depuis l'API |

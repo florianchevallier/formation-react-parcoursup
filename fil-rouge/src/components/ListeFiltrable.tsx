@@ -29,7 +29,7 @@ export function ListeFiltrable({ formations }: { formations: Formation[] }) {
 
   return (
     <>
-      <div>
+      <div className="filtres">
         <label>
           Rechercher
           <input type="search" value={filtres.texte} onChange={changerTexte} />

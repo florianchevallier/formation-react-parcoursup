@@ -70,4 +70,4 @@ Tests : `npm test -w fil-rouge -- tp3-bonus`
 2. **Une erreur dans le détail garde l'en-tête** : le test simule des données qui ne respectent pas leur type (`motsCles: null`), et le détail plante pendant le rendu. Aujourd'hui, la page d'erreur remplace tout, menu compris. Où mettre un second `errorElement` pour que le menu reste ?
 3. **Un mode inconnu est une 404** : `/formations/distanciel/but/f3` affiche la page introuvable. `useParams()` renvoie des `string | undefined` sans rien vérifier : contrôlez `mode` vous-même. Attention à la règle des hooks : pas de `return` avant un hook.
 
-Pour aller plus loin (sans test, pas dans le corrigé) : rangez le filtre « Mode » dans l'URL (`/formations?mode=apprentissage`) avec `useSearchParams()` dans `ListeFiltrable.tsx`, pour qu'un filtre se partage par lien.
+Pour aller plus loin : ranger les filtres dans l'URL (`/formations?mode=apprentissage`), pour qu'un filtre se partage par lien, fait l'objet d'un TP à part, après le TP4 : branche `tp-4b-debut`.

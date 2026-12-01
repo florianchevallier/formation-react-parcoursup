@@ -5,15 +5,15 @@ set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 SOURCE=$(git rev-parse --abbrev-ref HEAD)
 PREFIXE=${PREFIXE:-}
-TPS=${*:-1 2 3 4 5 6 7 8}
+TPS=${*:-1 2 2b 3 4 4b 5 6 7 8}
 for n in $TPS; do
   for b in "${PREFIXE}tp-$n-debut" "${PREFIXE}tp-$n-corrige"; do
     git checkout -q "$b"
     (cd fil-rouge && npx tsc -b >/dev/null && npx eslint src --max-warnings 0 >/dev/null) && compile=ok || compile=KO
     echecs=$(cd fil-rouge && npx vitest run --reporter=json 2>/dev/null | node -e '
       const r = JSON.parse(require("fs").readFileSync(0, "utf8"));
-      const f = r.testResults.flatMap(t => t.assertionResults.filter(a => a.status !== "passed").map(() => t.name.match(/tp\d/)[0]));
-      const k = r.testResults.filter(t => t.status === "failed" && t.assertionResults.length === 0).map(t => (t.name.match(/tp\d/)?.[0] ?? t.name) + "(chargement)");
+      const f = r.testResults.flatMap(t => t.assertionResults.filter(a => a.status !== "passed").map(() => t.name.match(/tp\d+b?/)[0]));
+      const k = r.testResults.filter(t => t.status === "failed" && t.assertionResults.length === 0).map(t => (t.name.match(/tp\d+b?/)?.[0] ?? t.name) + "(chargement)");
       console.log([...new Set([...f, ...k])].join(",") || "aucun")')
     echo "$b  compile+lint=$compile  tests en échec: $echecs"
   done

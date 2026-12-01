@@ -9,4 +9,5 @@ label { display: flex; flex-direction: column; gap: 0.25rem; }
 table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
 th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd; }
 [role='alert'] { color: #b00020; }
+button[aria-pressed='true'] { background: #ffe08a; font-weight: 700; }
 .rjsf .form-group { margin-bottom: 1rem; }

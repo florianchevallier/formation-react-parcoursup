@@ -6,14 +6,14 @@
 #   debut/        fichiers dont le contenu au début du TP diffère de l'appli finale (arborescence depuis la racine du dépôt).
 #   corrige/      idem pour le corrigé du TP.
 #   ENONCE.md, *.png : copiés dans fil-rouge/.
-# Usage : outils/generer-branches.sh [N …]          (défaut : les 8 TP)
+# Usage : outils/generer-branches.sh [N …]          (défaut : les 8 TP et les bonus 2b, 4b)
 #         PREFIXE=essai- outils/generer-branches.sh 3   → branches essai-tp-3-debut / essai-tp-3-corrige
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 [ -z "$(git status --porcelain)" ] || { echo "Arbre de travail non propre : committez d'abord." >&2; exit 1; }
 SOURCE=$(git rev-parse --abbrev-ref HEAD)
 PREFIXE=${PREFIXE:-}
-TPS=${*:-1 2 3 4 5 6 7 8}
+TPS=${*:-1 2 2b 3 4 4b 5 6 7 8}
 
 construire() { # n, variante (debut | corrige), message du commit
   local n=$1 variante=$2 message=$3 branche="${PREFIXE}tp-$1-$2" dossier=".tp/tp$1"
