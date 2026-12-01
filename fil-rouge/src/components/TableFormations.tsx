@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import type { Formation } from '../types'
 
 export function TableFormations({ formations }: { formations: Formation[] }) {
@@ -43,9 +42,7 @@ export function TableFormations({ formations }: { formations: Formation[] }) {
         {lignes.map((f) => (
           // key = identifiant métier, jamais l'index du tableau
           <tr key={f.id}>
-            <td>
-              <Link to={`/formations/${f.mode}/${f.type}/${f.id}`}>{f.intitule}</Link>
-            </td>
+            <td>{f.intitule}</td>
             <td>{f.etablissement}</td>
             <td>{f.ville}</td>
             <td>{f.places}</td>
