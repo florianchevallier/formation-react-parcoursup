@@ -1,0 +1,14 @@
+# Keycloak de formation : NE PAS utiliser en production (mode dev, base H2 dans le conteneur, mots de passe triviaux).
+# Ctrl+C puis `docker compose up` : les changements faits dans la console sont conservés.
+# `docker compose down` puis `up` : retour au realm d'origine (realm-formation.json).
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./realm-formation.json:/opt/keycloak/data/import/realm-formation.json:ro
