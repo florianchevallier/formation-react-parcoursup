@@ -1,21 +1,18 @@
-import { createContext, use, useMemo, type ReactNode } from 'react'
-import { useAuth } from 'react-oidc-context'
-import { API_URL } from './config'
-import { creerFetchWrapper } from './fetchWrapper'
-import { creerApi, type Api } from './formations'
+import { createContext, type ReactNode } from 'react'
+import type { Api } from './formations'
 
 // Le contexte joue le rôle de l'injection de dépendances : les composants demandent « une Api », les tests en fournissent une autre.
 export const ApiContext = createContext<Api | null>(null)
 
 export function ApiProvider({ children }: { children: ReactNode }) {
-  const jeton = useAuth().user?.access_token
-  const api = useMemo(() => creerApi(creerFetchWrapper(API_URL, () => jeton)), [jeton])
-  // React 19 : <Context> s'utilise directement comme provider (plus besoin de .Provider)
-  return <ApiContext value={api}>{children}</ApiContext>
+  // TODO TP4 : construire l'Api une seule fois avec useMemo : creerApi(creerFetchWrapper(API_URL, () => undefined))
+  // (pas encore de connexion, donc pas de jeton : il arrive au TP6),
+  // puis la fournir à tous les enfants : <ApiContext value={api}>{children}</ApiContext>
+  return children
 }
 
 export function useApi(): Api {
-  const api = use(ApiContext)
-  if (!api) throw new Error('useApi doit être appelé sous <ApiProvider>')
-  return api
+  // TODO TP4 : lire le contexte avec use(ApiContext) ; s'il est vide (pas de <ApiProvider> au-dessus),
+  // lever new Error('useApi doit être appelé sous <ApiProvider>'), sinon renvoyer l'Api.
+  throw new Error('TODO TP4 : useApi')
 }
