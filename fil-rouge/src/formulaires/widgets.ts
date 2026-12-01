@@ -1,5 +1,4 @@
 import type { RegistryWidgetsType } from '@rjsf/utils'
-import { ReactSelectWidget } from './ReactSelectWidget'
 
-// Remplace le <select> natif de RJSF partout où le schéma en produit un (listes enum, tableaux d'enum).
-export const widgets: RegistryWidgetsType = { SelectWidget: ReactSelectWidget }
+// TODO TP8 : remplacer le widget de base SelectWidget de RJSF par ReactSelectWidget (voir ENONCE.md)
+export const widgets: RegistryWidgetsType = {}
