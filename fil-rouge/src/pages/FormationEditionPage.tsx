@@ -1,58 +1,19 @@
-import { useState, useTransition } from 'react'
-import { useNavigate, useParams } from 'react-router'
-import { useApi } from '../api/ApiContext'
-import { FormationForm } from '../formulaires/FormationForm'
-import { useChargement } from '../hooks/useChargement'
-import type { Formation } from '../types'
+import { useParams } from 'react-router'
 
+// TODO TP7 : remplacer cette page provisoire par le vrai formulaire (voir ENONCE.md)
+// 1. Charger EN PARALLÈLE la formation et le schéma 'formation' : useApi(), useChargement, Promise.all,
+//    api.lireFormation(id, signal) et api.lireSchema('formation', signal). Gérer « chargement » et « erreur ».
+// 2. Afficher <h1>Modifier « intitulé »</h1> puis <FormationForm schema uiSchema formData onSubmit />.
+// 3. À l'envoi : api.modifierFormation(id, formation) dans une transition (useTransition),
+//    puis retour au détail : navigate('..', { relative: 'path' }).
+// 4. En cas d'échec : <p role="alert">Enregistrement impossible : <message></p>.
+// Bonus 2 : un bouton « Annuler » (type="button") qui revient au détail sans rien envoyer.
 export default function FormationEditionPage() {
-  const { id = '' } = useParams()
-  const api = useApi()
-  const navigate = useNavigate()
-  const [enCours, demarrerTransition] = useTransition()
-  const [erreur, setErreur] = useState<string>()
-
-  // Le formulaire est décrit par le schéma stocké dans l'API (Kinto chez vous) : on charge les deux en parallèle.
-  const etat = useChargement(`edition/${id}`, (signal) =>
-    Promise.all([api.lireFormation(id, signal), api.lireSchema('formation', signal)]),
-  )
-
-  function revenirAuDetail() {
-    navigate('..', { relative: 'path' })
-  }
-
-  // La transition passe enCours à true pendant l'envoi : le formulaire est désactivé, pas de double envoi
-  function enregistrer(modifiee: Formation) {
-    demarrerTransition(async () => {
-      try {
-        await api.modifierFormation(id, modifiee)
-        revenirAuDetail()
-      } catch (e) {
-        setErreur(e instanceof Error ? e.message : String(e))
-      }
-    })
-  }
-
-  if (etat.statut === 'chargement') return <p>Chargement…</p>
-  if (etat.statut === 'erreur') return <p role="alert">Erreur : {etat.erreur.message}</p>
-
-  const [formation, { schema, uiSchema }] = etat.donnees
+  const { id } = useParams()
   return (
     <section>
-      <h1>Modifier « {formation.intitule} »</h1>
-      {erreur && <p role="alert">Enregistrement impossible : {erreur}</p>}
-      {enCours && <p>Enregistrement…</p>}
-      <FormationForm
-        schema={schema}
-        uiSchema={uiSchema}
-        formData={formation}
-        disabled={enCours}
-        onSubmit={enregistrer}
-      />
-      {/* Bonus 2 : revenir au détail sans rien envoyer */}
-      <button type="button" disabled={enCours} onClick={revenirAuDetail}>
-        Annuler
-      </button>
+      <h1>Modifier la formation {id}</h1>
+      <p>TODO TP7 : le formulaire</p>
     </section>
   )
 }

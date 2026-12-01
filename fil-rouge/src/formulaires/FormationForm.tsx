@@ -1,33 +1,17 @@
 import Form from '@rjsf/core'
-import { englishStringTranslator, TranslatableString, type CustomValidator, type RJSFSchema, type UiSchema } from '@rjsf/utils'
-import { customizeValidator } from '@rjsf/validator-ajv8'
-import localizeFr from 'ajv-i18n/localize/fr'
+import type { RJSFSchema, UiSchema } from '@rjsf/utils'
+import validator from '@rjsf/validator-ajv8'
 import type { Formation } from '../types'
-import { widgets } from './widgets'
 
-// Validateur créé une fois au chargement du module, messages d'erreur AJV traduits en français.
-const validator = customizeValidator({}, localizeFr)
-
-// Libellés de l'interface RJSF (les messages de validation, eux, viennent d'ajv-i18n)
-const libelles: Partial<Record<TranslatableString, string>> = {
-  [TranslatableString.ErrorsLabel]: 'Erreurs',
-  [TranslatableString.AddItemButton]: 'Ajouter',
-  [TranslatableString.RemoveButton]: 'Supprimer',
-  [TranslatableString.MoveUpButton]: 'Monter',
-  [TranslatableString.MoveDownButton]: 'Descendre',
-}
-// Bonus 1 : une règle qui croise deux champs, écrite en TypeScript plutôt qu'en JSON Schema (if/then)
-const verifier: CustomValidator<Formation> = (donnees, erreurs) => {
-  if (donnees?.statut === 'publiee' && !donnees.description?.trim()) {
-    erreurs.description?.addError('Une formation publiée doit avoir une description.')
-  }
-  return erreurs
-}
-
-// Notre libellé français s'il existe, sinon le texte anglais d'origine de RJSF
-function traduire(texte: TranslatableString, params?: string[]) {
-  return libelles[texte] ?? englishStringTranslator(texte, params)
-}
+// TODO TP7 (voir ENONCE.md) :
+// 1. Messages de validation en français : un validateur customizeValidator({}, localizeFr)
+//    (localizeFr vient de 'ajv-i18n/localize/fr'), créé une seule fois, HORS du composant.
+// 2. Libellés de RJSF en français : prop translateString, au moins « Errors » → « Erreurs »
+//    (TranslatableString.ErrorsLabel ; pour le reste, englishStringTranslator).
+// 3. Bouton « Enregistrer » : 'ui:submitButtonOptions': { submitText: 'Enregistrer' } dans le uiSchema.
+// 4. noHtml5Validate (sinon le navigateur bloque l'envoi avant RJSF) et showErrorList="top".
+// Bonus 1 : customValidate : une formation « publiee » doit avoir une description
+//           (message : « Une formation publiée doit avoir une description. »).
 
 interface Props {
   schema: RJSFSchema
@@ -38,21 +22,13 @@ interface Props {
 }
 
 export function FormationForm({ schema, uiSchema, formData, disabled, onSubmit }: Props) {
-  // Le uiSchema vient de l'API : on le complète (copie) avec le libellé du bouton, sans modifier l'objet reçu
-  const uiSchemaComplet = { ...uiSchema, 'ui:submitButtonOptions': { submitText: 'Enregistrer' } }
-
   return (
     <Form
       schema={schema}
-      uiSchema={uiSchemaComplet}
+      uiSchema={uiSchema}
       formData={formData}
       validator={validator}
-      customValidate={verifier}
-      widgets={widgets}
-      translateString={traduire}
       disabled={disabled}
-      noHtml5Validate
-      showErrorList="top"
       onSubmit={({ formData }) => onSubmit(formData as Formation)}
     />
   )
