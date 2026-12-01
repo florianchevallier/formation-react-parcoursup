@@ -1,26 +1,13 @@
-import { Link, useParams } from 'react-router'
-import { HttpError } from '../api/fetchWrapper'
-import { usePermissions } from '../auth/permissions'
-import { HtmlSain } from '../components/HtmlSain'
+import { Link } from 'react-router'
 import { useFormation } from '../hooks/formations'
-import NotFoundPage from './NotFoundPage'
 
 export default function FormationDetailPage() {
-  const { mode, id = '' } = useParams()
-  const etat = useFormation(id)
-  const { peut } = usePermissions()
-
-  // Bonus TP3 : useParams ne renvoie que des string | undefined, rien ne garantit que :mode est valide.
-  // Le test vient après les hooks (règle des hooks : jamais de return avant un hook).
-  if (mode !== 'initiale' && mode !== 'apprentissage') return <NotFoundPage />
+  // TODO TP3 : lire l'id dans l'URL avec useParams() (même nom que dans le chemin de la route : :id),
+  // et le passer à useFormation à la place de 'f1'.
+  const etat = useFormation('f1')
 
   if (etat.statut === 'chargement') return <p>Chargement…</p>
-  if (etat.statut === 'erreur') {
-    // Le message d'une 404 de l'API est technique : on affiche un texte pour l'utilisateur
-    const introuvable = etat.erreur instanceof HttpError && etat.erreur.status === 404
-    if (introuvable) return <p role="alert">Formation introuvable.</p>
-    return <p role="alert">Erreur : {etat.erreur.message}</p>
-  }
+  if (etat.statut === 'erreur') return <p role="alert">{etat.erreur.message}</p>
 
   const f = etat.donnees
   return (
@@ -38,8 +25,6 @@ export default function FormationDetailPage() {
         <dt>Mots-clés</dt>
         <dd>{f.motsCles.join(', ') || '—'}</dd>
       </dl>
-      <HtmlSain html={f.description} />
-      {peut('formation:modifier') && <Link to="edition">Modifier</Link>}
       <p>
         <Link to="/formations">Retour à la liste</Link>
       </p>
