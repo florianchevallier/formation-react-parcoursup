@@ -1,0 +1,22 @@
+{
+  "name": "formation-react-parcoursup",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "demos",
+    "fil-rouge"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build --workspaces",
+    "demos": "npm run dev -w demos",
+    "fil-rouge": "npm run dev -w fil-rouge",
+    "format": "prettier --write fil-rouge/src"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
+}

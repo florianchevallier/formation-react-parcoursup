@@ -1,0 +1,3 @@
+dist
+.tp/*/tp*.png
+package-lock.json
