@@ -1,58 +1,11 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
 import type { Formation } from '../types'
 
+// TODO TP1 : remplacer le <p> ci-dessous par une <table> (voir ENONCE.md)
+// - en-tête : 5 <th scope="col"> : Intitulé, Établissement, Ville, Places, Statut
+// - une ligne <tr> par formation, avec key={f.id}
+// - statut : « Publiée » si f.statut vaut 'publiee', sinon « Brouillon »
+// - si la liste est vide : <p>Aucune formation.</p> et pas de table
+// Bonus (tests tp1-bonus) : une <caption> « 5 formations · 222 places », un tri par places sur l'en-tête
 export function TableFormations({ formations }: { formations: Formation[] }) {
-  // Bonus 2 : le state garde le choix de tri, pas les données. Les hooks avant tout retour anticipé.
-  const [tri, setTri] = useState<'none' | 'ascending' | 'descending'>('none')
-
-  if (formations.length === 0) return <p>Aucune formation.</p>
-
-  // Bonus 1 : donnée dérivée, recalculée à chaque rendu
-  const total = formations.reduce((somme, formation) => somme + formation.places, 0)
-
-  // On trie une copie : sort trie en place et modifierait la liste du parent
-  const lignes = [...formations]
-  if (tri === 'descending') lignes.sort((a, b) => b.places - a.places)
-  if (tri === 'ascending') lignes.sort((a, b) => a.places - b.places)
-
-  function cliquerPlaces() {
-    if (tri === 'descending') setTri('ascending')
-    else setTri('descending')
-  }
-
-  return (
-    <table>
-      <caption>
-        {formations.length} formations · {total} places
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Intitulé</th>
-          <th scope="col">Établissement</th>
-          <th scope="col">Ville</th>
-          <th scope="col" aria-sort={tri}>
-            <button type="button" onClick={cliquerPlaces}>
-              Places
-            </button>
-          </th>
-          <th scope="col">Statut</th>
-        </tr>
-      </thead>
-      <tbody>
-        {lignes.map((f) => (
-          // key = identifiant métier, jamais l'index du tableau
-          <tr key={f.id}>
-            <td>
-              <Link to={`/formations/${f.mode}/${f.type}/${f.id}`}>{f.intitule}</Link>
-            </td>
-            <td>{f.etablissement}</td>
-            <td>{f.ville}</td>
-            <td>{f.places}</td>
-            <td>{f.statut === 'publiee' ? 'Publiée' : 'Brouillon'}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
+  return <p>TODO TP1 : {formations.length} formations à afficher</p>
 }
