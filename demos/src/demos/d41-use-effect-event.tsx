@@ -26,6 +26,7 @@ export default function DemoEffectEvent() {
     setLignes((l) => [{ texte, theme, systeme }, ...l]),
   )
 
+  // En développement, StrictMode monte, démonte puis remonte le composant : d'où « Connexion, Déconnexion, Connexion » au chargement
   useEffect(() => connecter(salon, noter), [salon])
 
   const sombre = theme === 'sombre'
@@ -33,7 +34,8 @@ export default function DemoEffectEvent() {
   return (
     <div className="carte">
       <button onClick={() => setSalon((s) => (s === 'general' ? 'formation' : 'general'))}>Changer de salon</button>{' '}
-      <button onClick={() => setTheme(sombre ? 'clair' : 'sombre')}>Passer en thème {sombre ? 'clair' : 'sombre'}</button>
+      <button onClick={() => setTheme(sombre ? 'clair' : 'sombre')}>Passer en thème {sombre ? 'clair' : 'sombre'}</button>{' '}
+      <button onClick={() => setLignes([])}>Vider le journal</button>
 
       {/* Le panneau suit le thème actuel ; chaque message garde le thème lu à son arrivée */}
       <div style={{ ...panneau, ...panneaux[theme] }}>
