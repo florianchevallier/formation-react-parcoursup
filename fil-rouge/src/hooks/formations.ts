@@ -1,12 +1,8 @@
 import { formationsInitiales } from '../../../mock-api/data'
-import type { Formation } from '../types'
-import type { Etat } from './useChargement'
+import type { Etat, Formation } from '../types'
 
-// TODO TP4 : charger les données depuis l'API au lieu du tableau de mock-api/data.ts.
-// Dans chaque hook : const api = useApi(), puis renvoyer useChargement(clé, (signal) => api.…(…, signal)).
-// - useFormations : clé 'formations', api.listerFormations(signal)
-// - useFormation : une clé qui contient l'id (`formation/${id}`), api.lireFormation(id, signal)
-// Les pages qui appellent ces hooks ne changent pas.
+// TODO TP4 : remplacer le tableau par api.listerFormations dans un effet.
+// Pour le détail, annuler la requête précédente quand id change.
 export function useFormations(): Etat<Formation[]> {
   return { statut: 'succes', donnees: formationsInitiales }
 }
