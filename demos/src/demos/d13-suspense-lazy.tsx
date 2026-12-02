@@ -34,7 +34,7 @@ export default function DemoSuspense() {
   return (
     <>
       <div className="carte">
-        <button onClick={() => setAfficher(true)}>Charger le composant lazy</button>
+        <h3>Le composant de D03 (compteur et liste), chargé à la demande</h3> <button onClick={() => setAfficher(true)}>Charger le composant lazy</button>
         {afficher && (
           <Suspense fallback={<p>Téléchargement du code…</p>}>
             <GrosComposant />

