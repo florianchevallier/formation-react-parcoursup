@@ -1,4 +1,4 @@
-import Form from '@rjsf/core'
+import Form, { type IChangeEvent } from '@rjsf/core'
 import type { RJSFValidationError } from '@rjsf/utils'
 import { useRef, useState } from 'react'
 import source from '../demos/d53-rjsf-validation.tsx?raw'
@@ -14,10 +14,13 @@ interface Appel {
 }
 
 interface Trace extends Appel {
+  // Le champ modifié, ou null pour un clic sur « Valider »
+  champ: string | null
+  envoye: boolean
   erreursSchema: RJSFValidationError[]
 }
 
-const titres = (schema.properties ?? {}) as Record<string, { title?: string }>
+const titres = (schema.properties ?? {}) as Record<string, { title?: string; format?: string }>
 const nomDe = (e: RJSFValidationError) => titres[(e.property ?? '').replace(/^\./, '')]?.title ?? e.property
 
 export default function VisuValidation() {
@@ -30,16 +33,19 @@ export default function VisuValidation() {
     dernierAppel.current = { debut: donnees?.debut, fin: donnees?.fin, erreurAjoutee: resultat.fin?.__errors?.includes(MESSAGE) ?? false }
     return resultat
   }
-  const noter = (erreurs: RJSFValidationError[]) =>
-    setTrace({ ...dernierAppel.current, erreursSchema: erreurs.filter((e) => e.message !== MESSAGE) })
+  const noter = (champ: string | null, erreurs: RJSFValidationError[], envoye = false) =>
+    setTrace({ ...dernierAppel.current, champ, envoye, erreursSchema: erreurs.filter((e) => e.message !== MESSAGE) })
 
   const l = {
     format: ligneDe(source, 'customizeValidator({ customFormats'),
     debutFonction: ligneDe(source, 'const verifier'),
     condition: ligneDe(source, 'donnees.fin < donnees.debut'),
     retour: ligneDe(source, 'return erreurs'),
+    form: ligneDe(source, '<Form schema={schema}'),
   }
+  const ligneChamp = (champ: string) => ligneDe(source, `${champ}: { type`)
   const lesDeux = trace?.debut && trace.fin
+  const geste = trace ? (trace.champ ? ligneChamp(trace.champ) : l.form) : 0
 
   return (
     <div className="visu">
@@ -54,17 +60,32 @@ export default function VisuValidation() {
             liveValidate="onChange"
             noHtml5Validate
             showErrorList={false}
-            onChange={(e) => noter(e.errors)}
-            onError={noter}
-            onSubmit={() => noter([])}
+            // Sans id, c'est le changement que RJSF émet au montage : pas un geste
+            onChange={(e: IChangeEvent, id?: string) => id && noter(id.replace(/^root_/, ''), e.errors)}
+            onError={(erreurs) => noter(null, erreurs)}
+            onSubmit={() => noter(null, [], true)}
           />
         </div>
 
         <h2>Ce qui vient de se passer</h2>
         {!trace ? (
-          <p className="consigne">Saisissez un début, puis une fin plus tôt que le début : le code à droite montre quand la règle croisée s’exécute.</p>
+          <p className="consigne">Saisissez un début, puis une fin plus tôt que le début.</p>
         ) : (
           <ol className="etapes" aria-live="polite">
+            <li>
+              <div>
+                {trace.champ ? (
+                  <>
+                    <strong>Vous modifiez « {titres[trace.champ]?.title} »</strong>, décrit ligne {geste} (format <code>{titres[trace.champ]?.format}</code>). liveValidate="onChange"
+                    (ligne {l.form}) relance toute la validation.
+                  </>
+                ) : (
+                  <>
+                    <strong>Clic sur « Valider »</strong> (libellé du uiSchema, ligne {l.form}) : RJSF relance toute la validation.
+                  </>
+                )}
+              </div>
+            </li>
             <li>
               <div>
                 <strong>AJV vérifie d’abord le schéma</strong>, un champ à la fois : présence, format date, format maison uai (ligne {l.format}).{' '}
@@ -96,6 +117,7 @@ export default function VisuValidation() {
             <li>
               <div>
                 <strong>verifier renvoie l’objet d’erreurs</strong> (ligne {l.retour}). RJSF affiche chaque message sous son champ.
+                {trace.champ === null && (trace.envoye ? ' Aucune erreur : la démo ne passe pas d’onSubmit, RJSF s’arrête là.' : ' Il reste des erreurs : le formulaire n’est pas envoyé.')}
               </div>
             </li>
           </ol>
@@ -105,7 +127,7 @@ export default function VisuValidation() {
       <CodeSource
         source={source}
         debut={ligneDe(source, '// Format maison')}
-        reperes={trace ? { [l.format]: 1, [l.debutFonction]: 2, [l.condition]: 3, [l.retour]: 4 } : {}}
+        reperes={trace ? { [geste]: 1, [l.format]: 2, [l.debutFonction]: 3, [l.condition]: 4, [l.retour]: 5 } : {}}
       />
     </div>
   )
