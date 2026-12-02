@@ -6,3 +6,8 @@ export interface SchemaFormulaire {
   schema: import('@rjsf/utils').RJSFSchema
   uiSchema: import('@rjsf/utils').UiSchema
 }
+
+export type Etat<T> =
+  | { statut: 'chargement' }
+  | { statut: 'succes'; donnees: T }
+  | { statut: 'erreur'; erreur: Error }
