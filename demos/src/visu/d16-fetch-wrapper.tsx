@@ -6,7 +6,7 @@ import { useEspionFetch } from './espion-fetch'
 
 type Requete = (typeof requetes)[number]
 type Etape =
-  | { type: 'choix'; requete: Requete }
+  | { type: 'choix'; requete: Requete; avant?: number }
   | { type: 'envoi'; requete: Requete; methode?: string; entetes?: [string, string][]; status?: number; ok?: boolean }
 
 const L = {
@@ -21,15 +21,24 @@ const L = {
   retour: ligneDe(source, 'return reponse.json()'),
   rangeDonnees: ligneDe(source, 'setResultat({ donnees'),
   catch: ligneDe(source, '} catch (erreur)'),
+  rangeErreur: ligneDe(source, 'setResultat({ erreur })'),
+  clicChoix: ligneDe(source, 'onClick={() => choisir(i)}'),
+  setChoix: ligneDe(source, 'setChoix(i)'),
+  effaceResultat: ligneDe(source, 'setResultat(undefined)'),
+  rendEntetes: ligneDe(source, '[...entetes(requete.options)]'),
+  clicEnvoyer: ligneDe(source, 'onClick={envoyer}'),
+  enCours: ligneDe(source, 'setEnCours(true)'),
+  finEnCours: ligneDe(source, 'setEnCours(false)'),
+  rendReponse: ligneDe(source, '<Reponse resultat='),
 }
 
 export default function VisuFetchWrapper() {
   const [etape, setEtape] = useState<Etape>()
 
-  // Un clic sur un bouton de requête : on retient laquelle (le texte du bouton est son libellé)
+  // Un clic sur un bouton de requête : on retient laquelle (le texte du bouton est son libellé) et la précédente
   const noter = (e: SyntheticEvent) => {
-    const requete = requetes.find((r) => r.libelle === (e.target as Element).closest('button')?.textContent)
-    if (requete) setEtape({ type: 'choix', requete })
+    const i = requetes.findIndex((r) => r.libelle === (e.target as Element).closest('button')?.textContent)
+    if (i !== -1) setEtape((avant) => ({ type: 'choix', requete: requetes[i], avant: avant && requetes.indexOf(avant.requete) }))
   }
 
   // Le fetch lancé par http() : méthode, en-têtes, puis statut reçu
@@ -45,14 +54,17 @@ export default function VisuFetchWrapper() {
 
   let reperes: Record<number, number> = {}
   if (etape?.type === 'choix') {
-    reperes = { [L.accept]: 1 }
-    if (etape.requete.options.corps !== undefined) reperes[L.contentType] = 1
-    if (etape.requete.options.jeton) reperes[L.jeton] = 1
+    reperes = { [L.clicChoix]: 1, [L.setChoix]: 2, [L.effaceResultat]: 2, [L.rendEntetes]: 3, [L.accept]: 4 }
+    if (etape.requete.options.corps !== undefined) reperes[L.contentType] = 4
+    if (etape.requete.options.jeton) reperes[L.jeton] = 4
   } else if (etape?.type === 'envoi') {
-    reperes = { [L.appel]: 1, [L.fetch]: 1, [L.testOk]: 2 }
-    if (etape.ok === true) Object.assign(reperes, { [L.retour]: 3, [L.rangeDonnees]: 3 })
-    if (etape.ok === false) Object.assign(reperes, { [L.lireMessage]: 3, [L.throw]: 3, [L.catch]: 3 })
+    reperes = { [L.clicEnvoyer]: 1, [L.enCours]: 1, [L.appel]: 2, [L.fetch]: 2, [L.testOk]: 3 }
+    if (etape.ok === true) Object.assign(reperes, { [L.retour]: 4, [L.rangeDonnees]: 4 })
+    if (etape.ok === false) Object.assign(reperes, { [L.lireMessage]: 4, [L.throw]: 4, [L.catch]: 4, [L.rangeErreur]: 4 })
+    if (etape.ok !== undefined) Object.assign(reperes, { [L.finEnCours]: 5, [L.rendReponse]: 5 })
   }
+
+  const indice = etape && requetes.indexOf(etape.requete)
 
   return (
     <div className="visu">
@@ -63,12 +75,32 @@ export default function VisuFetchWrapper() {
 
         <h2>Ce qui vient de se passer</h2>
         {!etape ? (
-          <p className="consigne">Choisissez une requête, puis envoyez-la : le code à droite montre ce que fait http() à chaque étape.</p>
+          <p className="consigne">Choisissez une requête.</p>
         ) : etape.type === 'choix' ? (
           <ol className="etapes" aria-live="polite">
             <li>
               <div>
-                <strong>entetes() prépare les en-têtes</strong> de « {etape.requete.libelle} » : <code>Accept</code> toujours (ligne {L.accept}),{' '}
+                <strong>Le clic appelle choisir({indice})</strong> (ligne {L.clicChoix}).
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong>setChoix({indice}) range l’indice dans le state</strong> (ligne {L.setChoix}), <code>setResultat(undefined)</code>{' '}
+                efface la réponse précédente (ligne {L.effaceResultat}).
+                <code className="valeur">
+                  choix : {etape.avant ?? 'undefined'} → {indice}
+                </code>
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong>React redessine : le rendu appelle entetes()</strong> (ligne {L.rendEntetes}) pour lister les en-têtes de «{' '}
+                {etape.requete.libelle} ».
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong>entetes() pose les en-têtes</strong> : <code>Accept</code> toujours (ligne {L.accept}),{' '}
                 {etape.requete.options.corps !== undefined ? (
                   <>
                     <code>Content-Type</code> car il y a un corps (ligne {L.contentType}),{' '}
@@ -82,17 +114,19 @@ export default function VisuFetchWrapper() {
                   </>
                 ) : (
                   'pas d’Authorization car pas de jeton.'
-                )}
-              </div>
-            </li>
-            <li>
-              <div>
-                <strong>Rien n’est encore parti.</strong> Cliquez « Envoyer la requête ».
+                )}{' '}
+                Aucun fetch n’est parti : seul <code>envoyer</code> appelle <code>http()</code> (ligne {L.appel}).
               </div>
             </li>
           </ol>
         ) : (
           <ol className="etapes" aria-live="polite">
+            <li>
+              <div>
+                <strong>Le clic appelle envoyer</strong> (ligne {L.clicEnvoyer}). <code>setEnCours(true)</code> (ligne {L.enCours}) désactive
+                les boutons pendant l’envoi.
+              </div>
+            </li>
             <li>
               <div>
                 <strong>envoyer appelle http()</strong> (ligne {L.appel}), qui appelle <code>fetch</code> (ligne {L.fetch}) :
@@ -125,7 +159,16 @@ export default function VisuFetchWrapper() {
               <li>
                 <div>
                   <strong>http() lance une HttpError</strong> avec le statut {etape.status} et le message du corps (lignes {L.lireMessage} et{' '}
-                  {L.throw}). Le <code>catch</code> d’envoyer la reçoit (ligne {L.catch}) : une seule règle, écrite une fois dans http().
+                  {L.throw}). Le <code>catch</code> d’envoyer la reçoit (ligne {L.catch}) et la range dans le state (ligne {L.rangeErreur}) :
+                  une seule règle, écrite une fois dans http().
+                </div>
+              </li>
+            )}
+            {etape.ok !== undefined && (
+              <li>
+                <div>
+                  <strong>setEnCours(false) réactive les boutons</strong> (ligne {L.finEnCours}). React redessine et affiche{' '}
+                  <code>&lt;Reponse /&gt;</code> (ligne {L.rendReponse}).
                 </div>
               </li>
             )}
@@ -133,7 +176,7 @@ export default function VisuFetchWrapper() {
         )}
       </div>
 
-      <CodeSource source={source} debut={ligneDe(source, 'function entetes')} fin={ligneDe(source, 'setEnCours(false)') + 1} reperes={reperes} />
+      <CodeSource source={source} debut={ligneDe(source, 'function entetes')} fin={L.rendReponse} reperes={reperes} />
     </div>
   )
 }
