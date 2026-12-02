@@ -60,7 +60,6 @@ Tout vient de `react-router` (`Route`, `Outlet`, `Link`, `useParams`…), sauf `
 
 Puis les tests du terminal 2 : le TP est fini quand les 6 tests de `tp3-routage` sont verts.
 
-**Dans votre code** : relisez votre `main.tsx` ligne à ligne. Quelle route porte le layout, laquelle porte l'`errorElement` ? Quelles pages sont lazy, et quel `Suspense` les attend ? Où vont les adresses inconnues ? Votre `RouterProvider` vient-il de `react-router/dom` ?
 
 ## Bonus (si vous avez fini)
 
