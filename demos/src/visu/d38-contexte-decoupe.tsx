@@ -34,10 +34,7 @@ export default function VisuContexteDecoupe() {
 
         <h2>Ce qui vient de se passer</h2>
         {clics === 0 ? (
-          <p className="consigne">
-            Cliquez sur « Changer le thème » et regardez les compteurs : seuls les composants qui lisent une valeur qui a changé
-            devraient se redessiner.
-          </p>
+          <p className="consigne">Cliquez sur « Changer le thème ».</p>
         ) : (
           <ol className="etapes" aria-live="polite">
             <li>
@@ -58,7 +55,8 @@ export default function VisuContexteDecoupe() {
               <div>
                 <strong>React redessine chaque lecteur dont le contexte a changé</strong>, même à travers memo (memo ne compare que
                 les props). LitUtilisateurTout (ligne {L.litTout}) : oui, alors qu’il ne lit que l’utilisateur. LitTheme (ligne{' '}
-                {L.litTheme}) : oui. LitUtilisateurDecoupe (ligne {L.litDecoupe}) : non, son compteur reste à 1.
+                {L.litTheme}) : oui. LitUtilisateurDecoupe (ligne {L.litDecoupe}) : non, UtilisateurContext n’a pas changé et memo
+                saute son rendu.
               </div>
             </li>
           </ol>
