@@ -7,5 +7,5 @@ test('changer le thème redessine le lecteur du contexte unique, pas celui du co
   fireEvent.click(screen.getByRole('button', { name: 'Changer le thème' }))
   expect(screen.getByText("Lit seulement l'utilisateur (camille), contexte unique :", { exact: false })).toHaveTextContent(': 2 rendu(s)')
   expect(screen.getByText("Lit seulement l'utilisateur (camille), contexte découpé :", { exact: false })).toHaveTextContent(': 1 rendu(s)')
-  expect(screen.getByText(/son compteur reste à 1/)).toBeInTheDocument()
+  expect(screen.getByText(/UtilisateurContext n’a pas changé et memo/)).toBeInTheDocument()
 })
