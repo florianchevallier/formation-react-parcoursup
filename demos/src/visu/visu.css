@@ -1,0 +1,25 @@
+/* Pages « code vivant » : la démo à gauche, son vrai code à droite */
+main.large { max-width: 84rem; }
+.visu { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.5fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 60rem) { .visu { grid-template-columns: 1fr; } }
+
+.code-source { padding: 0.7rem 0; font-size: 0.78rem; line-height: 1.55; position: sticky; top: 1rem; }
+.code-source .ligne { display: flex; padding-right: 1rem; transition: background-color 0.25s; }
+.code-source .ligne.active { background: rgba(245, 200, 66, 0.22); box-shadow: inset 4px 0 0 var(--jaune); }
+.code-source .numero { flex: 0 0 2.6rem; text-align: right; padding-right: 0.9rem; color: #6c7193; user-select: none; }
+.code-source .numero b { display: inline-block; min-width: 1.3rem; border-radius: 1rem; background: var(--jaune); color: var(--encre); text-align: center; }
+.code-source code { white-space: pre-wrap; overflow-wrap: anywhere; flex: 1; }
+/* Couleurs proches du thème des slides */
+.j-commentaire { color: #7c82a6; font-style: italic; }
+.j-chaine { color: #b5e8a0; }
+.j-balise { color: #8fb4ff; }
+.j-mot { color: #ff8fa3; }
+.j-nombre { color: #ffc27a; }
+.j-appel { color: #f5d77a; }
+
+.etapes { list-style: none; counter-reset: etape; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.etapes > li { counter-increment: etape; display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.5rem; background: #fff; border-radius: 0.6rem; padding: 0.55rem 0.75rem; box-shadow: 0 6px 20px -14px rgba(31, 39, 71, 0.5); }
+.etapes > li::before { content: counter(etape); width: 1.4rem; height: 1.4rem; border-radius: 1rem; background: var(--jaune); color: var(--encre); font-weight: 700; font-size: 0.8rem; display: grid; place-items: center; }
+.etapes p { margin: 0.2rem 0 0; }
+.valeur { display: block; margin-top: 0.25rem; white-space: pre-wrap; word-break: break-word; }
+.consigne { color: var(--texte); font-style: italic; }
