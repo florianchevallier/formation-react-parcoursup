@@ -7,7 +7,7 @@ export const titre = 'D53 · RJSF : format maison et règle croisée'
 export const objectif = 'Savoir étendre la validation RJSF : un format maison par customFormats, et une règle qui croise deux champs dans customValidate.'
 
 // Format maison : un code UAI d'établissement (7 chiffres + 1 lettre), utilisable dans tous les schémas
-const validator = customizeValidator({ customFormats: { uai: /^\d{7}[A-Z]$/ } }, localizeFr)
+export const validator = customizeValidator({ customFormats: { uai: /^\d{7}[A-Z]$/ } }, localizeFr)
 
 interface Session {
   uai?: string
@@ -15,7 +15,7 @@ interface Session {
   fin?: string
 }
 
-const schema: RJSFSchema = {
+export const schema: RJSFSchema = {
   type: 'object',
   required: ['uai', 'debut', 'fin'],
   properties: {
@@ -26,7 +26,7 @@ const schema: RJSFSchema = {
 }
 
 // Ce que JSON Schema dit mal : une règle qui compare deux champs
-const verifier: CustomValidator<Session> = (donnees, erreurs) => {
+export const verifier: CustomValidator<Session> = (donnees, erreurs) => {
   if (donnees?.debut && donnees.fin && donnees.fin < donnees.debut) erreurs.fin?.addError('La fin doit suivre le début.')
   return erreurs
 }
@@ -34,7 +34,7 @@ const verifier: CustomValidator<Session> = (donnees, erreurs) => {
 export default function DemoValidation() {
   return (
     <div className="carte">
-      <Form schema={schema} validator={validator} customValidate={verifier} liveValidate="onBlur" noHtml5Validate showErrorList="top" />
+      <Form schema={schema} uiSchema={{ 'ui:submitButtonOptions': { submitText: 'Valider' } }} validator={validator} customValidate={verifier} liveValidate="onChange" noHtml5Validate showErrorList={false} />
     </div>
   )
 }
