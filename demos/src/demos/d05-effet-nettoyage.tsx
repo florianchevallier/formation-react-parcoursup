@@ -1,13 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export const titre = 'TP · Une horloge à deux vitesses'
 export const objectif = 'Actualiser l’heure à la cadence choisie et arrêter les tops au démontage.'
 
 function Horloge() {
-  const [heure] = useState(() => new Date())
+  const [heure, setHeure] = useState(() => new Date())
   const [delai, setDelai] = useState(1000)
 
-  // TODO : récupérer setHeure et écrire l’effet qui met l’heure à jour.
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      console.log('top', delai)
+      setHeure(new Date())
+    }, delai)
+    return () => window.clearInterval(id)
+  }, [delai])
+
   return (
     <>
       <p>{heure.toLocaleTimeString('fr-FR')}</p>
