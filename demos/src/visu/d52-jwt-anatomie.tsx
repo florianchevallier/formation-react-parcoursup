@@ -101,9 +101,7 @@ export default function VisuJwt() {
         </div>
 
         <h2>Ce qui vient de se passer</h2>
-        {!choix ? (
-          <p className="consigne">Choisissez un champ : le code à droite montre comment la démo le lit, et l’étape 3 dit à quoi il sert.</p>
-        ) : (
+        {choix && (
           <ol className="etapes" aria-live="polite">
             <li>
               <div>

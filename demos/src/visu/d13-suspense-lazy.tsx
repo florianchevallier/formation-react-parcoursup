@@ -4,8 +4,10 @@ import DemoSuspense from '../demos/d13-suspense-lazy'
 import { CodeSource, ligneDe } from './CodeSource'
 import { useObserverDom } from './observer-dom'
 
-type Zone = 'lazy' | 'use'
-type Phase = 'clic' | 'attente' | 'fini'
+// d03 : un geste dans le composant de D03, une fois chargé
+type Zone = 'lazy' | 'use' | 'd03'
+// deja : le composant lazy était déjà affiché
+type Phase = 'clic' | 'attente' | 'fini' | 'deja'
 
 interface Trace {
   zone: Zone
@@ -21,20 +23,30 @@ const FALLBACK = { lazy: 'Téléchargement du code…', use: 'Chargement des don
 export default function VisuSuspense() {
   const [trace, setTrace] = useState<Trace | null>(null)
 
-  // Quel bouton : celui de la carte du haut (lazy) ou du bas (use)
+  // Quel bouton : celui de la carte du haut (lazy), du bas (use), ou un bouton du composant de D03 chargé dans la carte du haut
   function clic(e: MouseEvent<HTMLDivElement>) {
     const bouton = (e.target as HTMLElement).closest('button')
     const carte = bouton?.closest('.carte')
     if (!bouton || !carte) return
-    const zone: Zone = carte === e.currentTarget.querySelector('.carte') ? 'lazy' : 'use'
-    // Le composant lazy déjà affiché : le clic ne change rien
-    if (zone === 'lazy' && carte.querySelector('button ~ *')) return
-    setTrace({ zone, phase: 'clic', debut: performance.now() })
+    const enHaut = carte === e.currentTarget.querySelector('.carte')
+    if (enHaut && bouton !== carte.querySelector('button')) {
+      setTrace({ zone: 'd03', phase: 'fini', debut: performance.now() })
+      return
+    }
+    const zone: Zone = enHaut ? 'lazy' : 'use'
+    // Le composant lazy déjà affiché : setAfficher(true) ne change pas la valeur
+    const deja = zone === 'lazy' && carte.querySelector('button ~ *')
+    setTrace({ zone, phase: deja ? 'deja' : 'clic', debut: performance.now() })
+  }
+
+  // Une frappe dans un champ du composant de D03
+  function frappe() {
+    setTrace({ zone: 'd03', phase: 'fini', debut: performance.now() })
   }
 
   // On lit dans la carte concernée si le fallback est affiché, puis s'il a laissé la place au contenu
   const ref = useObserverDom<HTMLDivElement>((racine) => {
-    if (!trace || trace.phase === 'fini') return
+    if (!trace || trace.zone === 'd03' || trace.phase === 'fini' || trace.phase === 'deja') return
     const carte = racine.querySelectorAll('.carte')[trace.zone === 'lazy' ? 0 : 1]
     if (!carte) return
     if (carte.textContent?.includes(FALLBACK[trace.zone])) {
@@ -58,7 +70,11 @@ export default function VisuSuspense() {
   }
 
   let reperes: Record<number, number> = {}
-  if (trace?.zone === 'lazy') {
+  if (trace?.zone === 'd03') {
+    reperes = { [l.gros]: 1 }
+  } else if (trace?.phase === 'deja') {
+    reperes = { [l.afficher]: 1 }
+  } else if (trace?.zone === 'lazy') {
     reperes = { [l.afficher]: 1, [l.gros]: 1 }
     if (trace.phase !== 'clic') reperes = { ...reperes, [l.lazy]: 2, [l.importer]: 2, [l.suspenseLazy]: 2 }
     if (trace.phase === 'fini') reperes = { ...reperes, [l.gros]: 3 }
@@ -71,15 +87,32 @@ export default function VisuSuspense() {
   return (
     <div className="visu">
       <div>
-        <div ref={ref} onClickCapture={clic}>
+        <div ref={ref} onClickCapture={clic} onChangeCapture={frappe}>
           <DemoSuspense />
         </div>
 
         <h2>Ce qui vient de se passer</h2>
         {!trace ? (
-          <p className="consigne">
-            Cliquez sur un des deux boutons : le code à droite montre les lignes exécutées. Le haut attend du code, le bas attend une donnée.
-          </p>
+          <p className="consigne">Cliquez sur « Charger le composant lazy ».</p>
+        ) : trace.zone === 'd03' ? (
+          <ol className="etapes" aria-live="polite">
+            <li>
+              <div>
+                <strong>Ce geste s’exécute dans le composant de D03</strong>, rendu ici par <code>&lt;GrosComposant /&gt;</code> (ligne {l.gros}) : son
+                code est dans <code>d03-compteur-liste.tsx</code>. Le module est déjà en mémoire : lazy ne retélécharge rien, le Suspense n’affiche pas
+                de fallback.
+              </div>
+            </li>
+          </ol>
+        ) : trace.phase === 'deja' ? (
+          <ol className="etapes" aria-live="polite">
+            <li>
+              <div>
+                <strong>Le clic rappelle setAfficher(true)</strong> (ligne {l.afficher}) : <code>afficher</code> vaut déjà true. Même valeur, React ne
+                redessine rien, et le code de GrosComposant n’est pas retéléchargé.
+              </div>
+            </li>
+          </ol>
         ) : trace.zone === 'lazy' ? (
           <ol className="etapes" aria-live="polite">
             <li>
