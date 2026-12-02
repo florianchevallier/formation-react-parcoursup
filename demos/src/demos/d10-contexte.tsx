@@ -42,7 +42,7 @@ function Fiche() {
 }
 function BoutonModifier() {
   const { role } = useUtilisateur()
-  return <button disabled={role !== 'gestionnaire'}>Modifier</button>
+  return <div className="carte"><strong>BoutonModifier</strong> : aucune prop, lit le contexte <button disabled={role !== 'gestionnaire'}>Modifier</button></div>
 }
 
 // 5. Pour comparer, sans contexte : chaque niveau reçoit utilisateur, même s'il ne fait que le passer
@@ -63,7 +63,7 @@ function FicheSans({ utilisateur }: { utilisateur: Utilisateur }) {
   )
 }
 function BoutonModifierSans({ role }: { role: Utilisateur['role'] }) {
-  return <button disabled={role !== 'gestionnaire'}>Modifier</button>
+  return <div className="carte"><strong>BoutonModifier</strong> : reçoit role <button disabled={role !== 'gestionnaire'}>Modifier</button></div>
 }
 
 export default function DemoContexte() {
