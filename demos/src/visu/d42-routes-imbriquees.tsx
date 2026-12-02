@@ -195,10 +195,7 @@ export default function VisuRoutesImbriquees() {
           </p>
         )}
         {!geste ? (
-          <p className="consigne">
-            Cliquez « Catalogue », choisissez une ville, ouvrez une formation, puis « Fermer » ou « Accueil sans historique » : le code à
-            droite montre les lignes en jeu.
-          </p>
+          <p className="consigne">Cliquez « Catalogue ».</p>
         ) : (
           <ol className="etapes" aria-live="polite">
             {etapes}
