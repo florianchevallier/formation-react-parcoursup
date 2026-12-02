@@ -50,7 +50,7 @@ function ZoneCompteurs() {
         </div>
         <h2>Ce qui se passe chaque seconde</h2>
         {vueBloque === null ? (
-          <p className="consigne">Attendez une seconde : les deux intervalles vont se déclencher.</p>
+          <p className="consigne">Attendez une seconde.</p>
         ) : (
           <ol className="etapes" aria-live="polite">
             <li>
@@ -94,6 +94,7 @@ function ZoneMessage() {
   const [message, setMessage] = useState('bonjour')
   const [auClic, setAuClic] = useState<string | null>(null)
   const [affiche, setAffiche] = useState<string | null>(null)
+  const [aTape, setATape] = useState(false)
   // Comme la démo, mais le texte s'affiche dans la page au lieu d'une alerte : même closure, même message
   const montrerPlusTard = () => setTimeout(() => setAffiche(`Message au moment du clic : ${message}`), 3000)
 
@@ -102,7 +103,14 @@ function ZoneMessage() {
       <div>
         <div className="carte">
           <label>
-            Message <input value={message} onChange={(e) => setMessage(e.target.value)} />
+            Message{' '}
+            <input
+              value={message}
+              onChange={(e) => {
+                setATape(true)
+                setMessage(e.target.value)
+              }}
+            />
           </label>
           <button
             onClick={() => {
@@ -115,8 +123,24 @@ function ZoneMessage() {
           </button>
         </div>
         <h2>Ce qui vient de se passer</h2>
-        {auClic === null ? (
+        {auClic === null && !aTape ? (
           <p className="consigne">Cliquez sur le bouton, puis modifiez le message avant 3 secondes.</p>
+        ) : auClic === null ? (
+          <ol className="etapes" aria-live="polite">
+            <li>
+              <div>
+                <strong>La frappe appelle setMessage</strong> (ligne {L.champ}) : React range le texte dans le state et rappelle
+                DemoClosure.
+                <code className="valeur">message : '{message}'</code>
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong>Ce rendu crée sa propre fonction montrerPlusTard</strong> (ligne {L.timeout}), qui voit ce message-là.
+                Aucun setTimeout ne tourne : rien d’autre ne s’exécute.
+              </div>
+            </li>
+          </ol>
         ) : (
           <ol className="etapes" aria-live="polite">
             <li>
@@ -146,7 +170,9 @@ function ZoneMessage() {
       <CodeSource
         source={source}
         debut={ligneDe(source, 'export default function')}
-        reperes={auClic === null ? {} : { [L.timeout]: affiche ? 3 : 1, [L.champ]: 2 }}
+        reperes={
+          auClic !== null ? { [L.timeout]: affiche ? 3 : 1, [L.champ]: 2 } : aTape ? { [L.champ]: 1, [L.timeout]: 2 } : {}
+        }
       />
     </div>
   )
