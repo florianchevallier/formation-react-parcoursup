@@ -1,12 +1,12 @@
-import { createContext, memo, use, useState, type ReactNode } from 'react'
+import { createContext, memo, use, useEffect, useRef, useState, type ReactNode } from 'react'
 
 export const titre = 'D38 · Context : qui se re-rend ?'
 export const objectif = 'Comprendre que tous les lecteurs d’un contexte se redessinent quand sa valeur change, et savoir découper le contexte par sujet.'
 
-// Un compteur de rendus visible : la couleur change à chaque rendu
+// Un compteur de rendus visible : le nombre augmente de 1 à chaque rendu du composant
+// (CompteurRendus, en bas du fichier)
 function Flash({ nom }: { nom: string }) {
-  const teinte = Math.floor(Math.random() * 360) // eslint-disable-line react-hooks/purity -- volontaire : visualiser chaque rendu
-  return <p style={{ background: `hsl(${teinte} 80% 90%)`, padding: '0.25rem' }}>{nom} vient de se rendre</p>
+  return <p>{nom} : <CompteurRendus /> rendu(s)</p>
 }
 
 // Avant : un seul contexte pour deux valeurs, et changer le thème re-rend aussi ceux qui ne lisent que l'utilisateur
@@ -51,4 +51,21 @@ export default function DemoContexteDecoupe() {
       </Fournisseurs>
     </div>
   )
+}
+
+// Compte les rendus de son parent : il est redessiné à chaque fois que son parent l'est.
+// Le chiffre est écrit dans le DOM après l'affichage (écrire un state ici relancerait un rendu sans fin).
+export function CompteurRendus() {
+  const rendus = useRef(0)
+  const nombre = useRef<HTMLElement>(null)
+  const ceRendu = {} // un objet neuf à chaque rendu
+  const dernierRendu = useRef<object>(null)
+  useEffect(() => {
+    // En développement, le StrictMode relance l'effet du montage une 2e fois : même rendu, on ne compte pas
+    if (dernierRendu.current === ceRendu) return
+    dernierRendu.current = ceRendu
+    rendus.current += 1
+    nombre.current!.textContent = String(rendus.current)
+  })
+  return <b ref={nombre} />
 }
