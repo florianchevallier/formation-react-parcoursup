@@ -15,6 +15,7 @@ src/components/filtrer.ts
 src/formulaires/FormationForm.tsx
 src/hooks/formations.ts
 src/hooks/useChargement.ts
+src/tests/useChargement.test.ts
 src/hooks/useEnLigne.ts
 src/index.css
 src/main.tsx

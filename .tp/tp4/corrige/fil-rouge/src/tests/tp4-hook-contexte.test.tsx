@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen } from '@testing-library/react'
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { formationsInitiales } from '../../../mock-api/data'
@@ -37,6 +37,23 @@ describe('TP4 · useFormations / useFormation et ApiContext', () => {
     )
     rendreApp('/formations/initiale/bts/f42')
     expect(await screen.findByRole('heading', { name: 'Détail f42' })).toBeInTheDocument()
+  })
+
+  it('renvoie chargement dès le passage de la fiche A affichée à la fiche B', async () => {
+    const formationA = { ...formationsInitiales[0], id: 'A' }
+    const formationB = { ...formationA, id: 'B' }
+    let repondreB!: (formation: Formation) => void
+    const attenteB = new Promise<Formation>((resolve) => { repondreB = resolve })
+    const api = { lireFormation: (id: string) => id === 'A' ? Promise.resolve(formationA) : attenteB }
+    function wrapper({ children }: { children: ReactNode }) {
+      return <ApiContext value={api as Api}>{children}</ApiContext>
+    }
+    const { result, rerender } = renderHook((id) => useFormation(id), { initialProps: 'A', wrapper })
+    await waitFor(() => expect(result.current).toEqual({ statut: 'succes', donnees: formationA }))
+    rerender('B')
+    expect(result.current).toEqual({ statut: 'chargement' })
+    await act(async () => repondreB(formationB))
+    expect(result.current).toEqual({ statut: 'succes', donnees: formationB })
   })
 
   it('annule A quand on passe à B et ignore une réponse tardive de A', async () => {
