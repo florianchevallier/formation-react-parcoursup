@@ -11,9 +11,9 @@ import {
   useNavigate,
   useParams,
 } from 'react-router'
-import { RouterProvider } from 'react-router/dom' // React Router 8 : RouterProvider vient de react-router/dom
+import { RouterProvider } from 'react-router/dom' // RouterProvider affiche la route qui correspond à l'adresse
 
-export const titre = 'D14 · React Router 8 : routes en JSX'
+export const titre = 'D14 · React Router : des routes en JSX'
 export const objectif = 'Savoir déclarer des routes en JSX : le layout parent reste affiché et la route choisie par l’URL s’affiche dans son Outlet.'
 
 // Aide de la démo, pas du routeur : l'URL simulée et la route qui lui correspond
