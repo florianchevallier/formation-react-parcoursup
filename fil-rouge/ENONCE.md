@@ -60,8 +60,6 @@ Dans **`hooks/useFiltresUrl.ts`**, remplacez le `useState` par l'URL :
 
 ## 4. Vérifiez
 
-À l'écran : ouvrez http://localhost:5173/formations?q=toulouse&mode=initiale, la page doit ressembler à l'image ci-dessus. Changez les filtres et regardez l'adresse changer. F5 : rien n'est perdu. Cliquez sur une formation, puis sur Retour : la liste revient avec ses filtres. « Réinitialiser » ramène l'adresse à `/formations`.
+À l'écran : ouvrez http://localhost:5173/formations?q=toulouse&mode=initiale, la page doit ressembler à l'image ci-dessus. Changez les filtres et regardez l'adresse changer. F5 : rien n'est perdu. Cliquez sur une formation, puis utilisez le bouton Précédent du navigateur : la liste revient avec ses filtres. « Réinitialiser » ramène l'adresse à `/formations`.
 
 Puis les tests : `npm test -w fil-rouge -- tp4b-filtres-url`. Le TP est fini quand les 5 tests passent, que les tests du TP2 restent verts (`npm test -w fil-rouge -- tp2`) et que le lint est propre (`npm run lint -w fil-rouge`).
-
-**Dans votre code** : quels écrans ont des filtres, un tri, une pagination ou un onglet actif ? Survivent-ils à F5 ? Peut-on envoyer le lien à un collègue ?
