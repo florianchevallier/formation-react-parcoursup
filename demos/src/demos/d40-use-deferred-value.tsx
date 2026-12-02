@@ -16,7 +16,7 @@ function occuper(ms: number) {
 const Resultats = memo(function Resultats({ recherche }: { recherche: string }) {
   occuper(120) // un filtrage qui prend 120 ms
   const trouvees = villes.filter((v) => v.toLowerCase().includes(recherche.toLowerCase()))
-  return <p>{trouvees.length} villes trouvées</p>
+  return <p>{trouvees.length} villes trouvées pour « {recherche} »</p>
 })
 
 export default function DemoDeferred() {
