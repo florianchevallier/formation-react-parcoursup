@@ -12,6 +12,9 @@ const demos = Object.entries(import.meta.glob<ModuleDemo>(['./demos/d*.tsx', '!.
   .map(([chemin, module]) => ({ id: chemin.slice('./demos/'.length, -'.tsx'.length), ...module }))
   .sort((a, b) => a.id.localeCompare(b.id))
 
+// Pages « code vivant » : la démo et son vrai code côte à côte, avec les lignes exécutées à chaque geste
+const visus = import.meta.glob<{ default: ComponentType }>(['./visu/d*.tsx', '!./visu/*.test.tsx'], { eager: true })
+
 // Navigation par #ancre : pas de routeur ici, pour que les démos de routage puissent avoir le leur.
 const ecouter = (rappel: () => void) => {
   window.addEventListener('hashchange', rappel)
@@ -40,9 +43,9 @@ export function Coquille() {
     )
   }
 
-  const Demo = demo.default
+  const Demo = visus[`./visu/${demo.id}.tsx`]?.default ?? demo.default
   return (
-    <main>
+    <main className={Demo === demo.default ? undefined : 'large'}>
       <p>
         <a href="#">← Toutes les démos</a> · <code>demos/src/demos/{demo.id}.tsx</code>
       </p>
