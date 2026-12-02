@@ -9,7 +9,7 @@ export const ApiContext = createContext<Api | null>(null)
 export function ApiProvider({ children }: { children: ReactNode }) {
   // Pas encore de connexion : aucun jeton. Au TP6, le jeton viendra de Keycloak (useAuth).
   const api = useMemo(() => creerApi(creerFetchWrapper(API_URL, () => undefined)), [])
-  // React 19 : <Context> s'utilise directement comme provider (plus besoin de .Provider)
+  // <ApiContext value={…}> donne l'Api à tous les composants en dessous
   return <ApiContext value={api}>{children}</ApiContext>
 }
 
