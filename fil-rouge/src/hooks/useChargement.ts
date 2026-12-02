@@ -16,7 +16,7 @@ export function useChargement<T>(cle: string, charger: (signal: AbortSignal) => 
   // On mémorise la clé avec le résultat : un résultat d'une autre clé est périmé, on affiche « chargement »
   // sans appeler setState dans l'effet (règle react-hooks/set-state-in-effect).
   const [resultat, setResultat] = useState<{ cle: string; etat: Etat<T> }>()
-  // useEffectEvent (React 19.2) : lit toujours la dernière version de `charger` sans en faire une dépendance.
+  // useEffectEvent : lit toujours la dernière version de `charger` sans en faire une dépendance.
   const lancer = useEffectEvent(charger)
 
   useEffect(() => {
