@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react'
+import { useState, type ChangeEvent, type MouseEvent } from 'react'
 import source from '../demos/d39-use-transition.tsx?raw'
 import DemoTransition from '../demos/d39-use-transition'
 import { CodeSource, ligneDe } from './CodeSource'
@@ -19,10 +19,18 @@ interface Trace {
 
 export default function VisuTransition() {
   const [trace, setTrace] = useState<Trace | null>(null)
+  // La case « Avec startTransition » vient d'être cochée (true) ou décochée (false)
+  const [caseCochee, setCaseCochee] = useState<boolean | null>(null)
+
+  function bascule(e: ChangeEvent<HTMLDivElement>) {
+    setCaseCochee((e.target as unknown as HTMLInputElement).checked)
+    setTrace(null)
+  }
 
   function clic(e: MouseEvent<HTMLDivElement>) {
     const bouton = (e.target as HTMLElement).closest('nav button')
     if (!bouton) return
+    setCaseCochee(null)
     const avec = e.currentTarget.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked ?? false
     const maintenant = performance.now()
     setTrace({
@@ -45,6 +53,8 @@ export default function VisuTransition() {
   })
 
   const l = {
+    caseTransition: ligneDe(source, 'setAvecTransition(e.target.checked)'),
+    bouton: ligneDe(source, 'onClick={() => choisir(o)}'),
     choisir: ligneDe(source, 'const choisir'),
     hook: ligneDe(source, 'const [enCours, demarrer]'),
     indicateur: ligneDe(source, '{enCours &&'),
@@ -53,8 +63,9 @@ export default function VisuTransition() {
   }
   const lent = trace?.onglet === 'lent'
   let reperes: Record<number, number> = {}
+  if (caseCochee !== null) reperes = { [l.caseTransition]: 1, [l.choisir]: 2 }
   if (trace) {
-    reperes = { [l.choisir]: 1 }
+    reperes = { [l.bouton]: 1, [l.choisir]: 1 }
     if (trace.avec) reperes = { ...reperes, [l.hook]: 2, [l.indicateur]: 2 }
     if (lent) reperes = { ...reperes, [l.lignes]: trace.avec ? 3 : 2, [l.occuper]: trace.avec ? 3 : 2 }
   }
@@ -62,20 +73,41 @@ export default function VisuTransition() {
   return (
     <div className="visu">
       <div>
-        <div ref={ref} onClickCapture={clic}>
+        <div ref={ref} onClickCapture={clic} onChangeCapture={bascule}>
           <DemoTransition />
         </div>
 
         <h2>Ce qui vient de se passer</h2>
-        {!trace ? (
-          <p className="consigne">
-            Cliquez « lent » puis tout de suite « contact », sans puis avec startTransition : le code à droite montre les lignes exécutées.
-          </p>
+        {caseCochee !== null ? (
+          <ol className="etapes" aria-live="polite">
+            <li>
+              <div>
+                <strong>setAvecTransition({String(caseCochee)})</strong> (ligne {l.caseTransition}) : <code>avecTransition</code> passe de{' '}
+                {String(!caseCochee)} à {String(caseCochee)}. React redessine la case, l’onglet ne change pas.
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong>Au prochain clic sur un onglet</strong>, choisir (ligne {l.choisir}){' '}
+                {caseCochee ? (
+                  <>
+                    passera par <code>demarrer</code> : setOnglet deviendra une transition.
+                  </>
+                ) : (
+                  <>
+                    appellera <code>setOnglet</code> directement : une mise à jour urgente.
+                  </>
+                )}
+              </div>
+            </li>
+          </ol>
+        ) : !trace ? (
+          <p className="consigne">Cliquez « lent » puis tout de suite « contact ».</p>
         ) : (
           <ol className="etapes" aria-live="polite">
             <li>
               <div>
-                <strong>Le clic appelle choisir('{trace.onglet}')</strong> (ligne {l.choisir}).{' '}
+                <strong>Le clic appelle choisir('{trace.onglet}')</strong> (ligne {l.bouton}, puis ligne {l.choisir}).{' '}
                 {trace.avec ? (
                   <>
                     La case est cochée : <code>setOnglet</code> passe par <code>demarrer</code>, c’est une transition, une mise à jour que React peut
