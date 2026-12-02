@@ -25,6 +25,7 @@ export function useChargement<T>(cle: string, charger: (signal: AbortSignal) => 
     async function chargerEtRanger() {
       try {
         const donnees = await lancer(controleur.signal)
+        if (controleur.signal.aborted) return
         setResultat({ cle: cleEssai, etat: { statut: 'succes', donnees } })
       } catch (e) {
         // Requête annulée par le nettoyage (la clé a changé) : ce n'est pas une erreur à afficher
