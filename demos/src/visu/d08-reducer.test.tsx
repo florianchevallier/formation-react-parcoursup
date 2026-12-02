@@ -11,4 +11,8 @@ test('un clic montre l’action, la branche du reducer et la nouvelle liste', ()
 
   fireEvent.click(screen.getByRole('checkbox'))
   expect(screen.getByText(/ligne 19/)).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Vider' }))
+  expect(screen.getByText(/ligne 21/)).toBeInTheDocument()
+  expect(screen.getByText((_, el) => el?.textContent === 'après : []')).toBeInTheDocument()
 })
