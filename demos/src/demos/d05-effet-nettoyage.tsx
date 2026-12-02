@@ -1,32 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
-export const titre = 'D5 · useEffect et nettoyage'
-export const objectif = 'Comprendre qu’un effet synchronise le composant avec un système extérieur et qu’il doit se nettoyer, au démontage comme avant chaque relance.'
+export const titre = 'TP · Une horloge à deux vitesses'
+export const objectif = 'Actualiser l’heure à la cadence choisie et arrêter les tops au démontage.'
 
-// Un effet synchronise le composant avec un système EXTÉRIEUR à React (timer, abonnement, réseau…)
 function Horloge() {
-  const [maintenant, setMaintenant] = useState(() => new Date())
+  const [heure] = useState(() => new Date())
+  const [delai, setDelai] = useState(1000)
 
-  useEffect(() => {
-    console.log('abonnement')
-    const id = setInterval(() => setMaintenant(new Date()), 1000)
-    return () => {
-      console.log('nettoyage') // au démontage, et avant chaque relance
-      clearInterval(id)
-    }
-  }, []) // [] = au montage seulement. En StrictMode (dev), React monte, démonte, remonte : regardez la console.
-
-  return <p>{maintenant.toLocaleTimeString('fr-FR')}</p>
-}
-
-function LargeurFenetre() {
-  const [largeur, setLargeur] = useState(window.innerWidth)
-  useEffect(() => {
-    const surRedimension = () => setLargeur(window.innerWidth)
-    window.addEventListener('resize', surRedimension)
-    return () => window.removeEventListener('resize', surRedimension)
-  }, [])
-  return <p>Largeur : {largeur}px</p>
+  // TODO : récupérer setHeure et écrire l’effet qui met l’heure à jour.
+  return (
+    <>
+      <p>{heure.toLocaleTimeString('fr-FR')}</p>
+      <p>Cadence : {delai / 1000} s</p>
+      <button onClick={() => setDelai(1000)}>1 seconde</button>
+      <button onClick={() => setDelai(3000)}>3 secondes</button>
+    </>
+  )
 }
 
 export default function DemoEffet() {
@@ -35,7 +24,6 @@ export default function DemoEffet() {
     <div className="carte">
       <button onClick={() => setVisible(!visible)}>{visible ? 'Démonter' : 'Monter'} l’horloge</button>
       {visible && <Horloge />}
-      <LargeurFenetre />
     </div>
   )
 }
