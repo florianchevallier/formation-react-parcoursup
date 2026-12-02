@@ -8,6 +8,9 @@ const L = {
   state: ligneDe(source, 'const [maintenant, setMaintenant]'),
   intervalle: ligneDe(source, 'const id = setInterval'),
   nettoyage: ligneDe(source, 'return () => clearInterval(id)'),
+  affiche: ligneDe(source, "maintenant.toLocaleTimeString('fr-FR')"),
+  chargement: ligneDe(source, '{chargement && <p>'),
+  liste: ligneDe(source, 'formations.map((f)'),
   select: ligneDe(source, 'onChange={(e) => setMode'),
   aJour: ligneDe(source, 'const aJour ='),
   fetch: ligneDe(source, 'fetch(\'/kinto'),
@@ -93,7 +96,8 @@ function ZoneHorloges() {
           <li>
             <div>
               <strong>Chaque appel lance son propre effet, donc son propre intervalle</strong> (ligne {L.intervalle}). Deux
-              horloges : deux intervalles, deux compteurs de tics.
+              horloges : deux intervalles. À chaque tic, setMaintenant range une nouvelle Date et React redessine cette horloge seule
+              (ligne {L.affiche}).
               <code className="valeur">
                 {decrire('Horloge A')}
                 {'\n'}
@@ -110,8 +114,8 @@ function ZoneHorloges() {
                 </>
               ) : geste?.type === 'remontee' ? (
                 <>
-                  <strong>B remontée : nouvel appel de useHeure</strong>, donc nouveau state et nouvel intervalle. Ses tics repartent
-                  de 0 ; ceux de A continuent.
+                  <strong>B remontée : nouvel appel de useHeure</strong> (ligne {L.appel}), donc nouveau state et nouvel intervalle
+                  (ligne {L.intervalle}). Ses tics repartent de 0 ; ceux de A continuent.
                 </>
               ) : (
                 <>
@@ -127,7 +131,13 @@ function ZoneHorloges() {
         source={source}
         debut={ligneDe(source, '// Un hook personnalisé =')}
         fin={ligneDe(source, '// 2. La même recette') - 2}
-        reperes={{ [L.appel]: 1, [L.state]: 1, [L.intervalle]: 2, ...(geste?.type === 'demontee' ? { [L.nettoyage]: 3 } : {}) }}
+        reperes={{
+          [L.appel]: 1,
+          [L.state]: 1,
+          [L.intervalle]: 2,
+          [L.affiche]: 2,
+          ...(geste?.type === 'demontee' ? { [L.nettoyage]: 3 } : geste?.type === 'remontee' ? { [L.appel]: 3, [L.intervalle]: 3 } : {}),
+        }}
       />
     </div>
   )
@@ -184,7 +194,8 @@ function texteDe(e: Evenement) {
         texte: (
           <>
             <strong>Vous choisissez « {e.mode} » : setMode</strong> (ligne {L.select}). Au rendu, le résultat gardé est celui d’un
-            autre mode : aJour vaut undefined (ligne {L.aJour}), l’écran affiche « Chargement… ».
+            autre mode : aJour vaut undefined (ligne {L.aJour}), chargement vaut true et le composant rend « Chargement… » (ligne{' '}
+            {L.chargement}).
           </>
         ),
       }
@@ -213,7 +224,7 @@ function texteDe(e: Evenement) {
         texte: (
           <>
             <strong>La réponse arrive : setResultat</strong> (ligne {L.reponse}) avec {e.nombre} formation(s). Nouveau rendu : aJour
-            n’est plus vide, la liste s’affiche.
+            n’est plus vide, formations.map rend la liste (ligne {L.liste}).
           </>
         ),
       }
@@ -274,7 +285,7 @@ function ZoneFormations() {
         </div>
         <h2>Ce qui vient de se passer</h2>
         {etapes.length === 0 ? (
-          <p className="consigne">Changez le mode : le code à droite montre, dans l’ordre, les lignes exécutées.</p>
+          <p className="consigne">Changez le mode.</p>
         ) : (
           <ol className="etapes" aria-live="polite">
             {etapes.map((e, i) => (
