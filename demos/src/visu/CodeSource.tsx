@@ -3,7 +3,10 @@ import './visu.css'
 
 // Numéro (à partir de 1) de la première ligne qui contient le motif : les repères suivent le fichier même s'il bouge
 export function ligneDe(source: string, motif: string, apres = 0): number {
-  const index = source.split('\n').findIndex((texte, i) => i + 1 > apres && texte.includes(motif))
+  // Les lignes titre et objectif décrivent la démo en français : un motif ne doit pas s'y accrocher
+  const index = source
+    .split('\n')
+    .findIndex((texte, i) => i + 1 > apres && texte.includes(motif) && !/^export const (titre|objectif) =/.test(texte))
   if (index === -1) throw new Error(`Motif introuvable dans la source : ${motif}`)
   return index + 1
 }

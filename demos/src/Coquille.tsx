@@ -23,8 +23,9 @@ const ecouter = (rappel: () => void) => {
 const lireAncre = () => window.location.hash.slice(1)
 
 export function Coquille() {
-  const ancre = useSyncExternalStore(ecouter, lireAncre)
-  const demo = demos.find((d) => d.id === ancre)
+  // #d08-reducer : la page « code vivant » s'il y en a une ; #d08-reducer?brut : la démo seule, telle qu'écrite dans son fichier
+  const [id, mode] = useSyncExternalStore(ecouter, lireAncre).split('?')
+  const demo = demos.find((d) => d.id === id)
 
   if (!demo) {
     return (
@@ -43,11 +44,13 @@ export function Coquille() {
     )
   }
 
-  const Demo = visus[`./visu/${demo.id}.tsx`]?.default ?? demo.default
+  const Visu = visus[`./visu/${demo.id}.tsx`]?.default
+  const Demo = Visu && mode !== 'brut' ? Visu : demo.default
   return (
-    <main className={Demo === demo.default ? undefined : 'large'}>
+    <main className={Demo === Visu ? 'large' : undefined}>
       <p>
         <a href="#">← Toutes les démos</a> · <code>demos/src/demos/{demo.id}.tsx</code>
+        {Visu && (Demo === Visu ? <> · <a href={`#${demo.id}?brut`}>Démo seule</a></> : <> · <a href={`#${demo.id}`}>Avec le code</a></>)}
       </p>
       <h1>{demo.titre}</h1>
       <p className="objectif">

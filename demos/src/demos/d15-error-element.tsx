@@ -25,15 +25,15 @@ function Layout() {
   return (
     <div className="carte">
       <nav>
-        <Link to="/">Accueil</Link> · <Link to="/plante">Composant qui plante</Link> ·{' '}
-        <Link to="/formations/inconnue">Loader 404</Link>
+        <Link to="/">Accueil</Link> ·{' '}
+        <Link to="/plante">Composant qui plante</Link>
       </nav>
       <Outlet />
     </div>
   )
 }
 
-const router = createMemoryRouter(
+export const router = createMemoryRouter(
   createRoutesFromElements(
     <Route path="/" element={<Layout />} errorElement={<PageErreur />}>
       <Route index element={<p>Tout va bien</p>} />
@@ -53,8 +53,13 @@ const router = createMemoryRouter(
 export default function DemoErreurs() {
   return (
     <>
-      <p>Note : l’errorElement de la racine remplace aussi le layout. Pour garder le menu, mettez un errorElement sur une route enfant.</p>
       <RouterProvider router={router} />
+      {/* Le routeur vit hors du composant : après une erreur, seule une navigation le remet à zéro */}
+      <button onClick={() => void router.navigate('/')}>Recommencer</button>
+      <details>
+        <summary>Réserve : un loader qui répond 404</summary>
+        <button onClick={() => void router.navigate('/formations/inconnue')}>Loader 404</button>
+      </details>
     </>
   )
 }

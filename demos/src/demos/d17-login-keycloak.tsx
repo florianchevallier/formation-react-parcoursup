@@ -13,7 +13,7 @@ export default function DemoLogin() {
   const auth = useAuth() // fourni par <AuthProvider> dans main.tsx
 
   if (auth.isLoading) return <p>Vérification de la session…</p>
-  if (auth.error) return <p className="erreur">Erreur OIDC : {auth.error.message} (Keycloak lancé ? cd keycloak && docker compose up)</p>
+  if (auth.error) return <p className="erreur">Erreur OIDC : {auth.error.message} (Keycloak lancé ? cd keycloak && docker compose up) <button onClick={() => void auth.signinRedirect({ state: window.location.hash })}>Réessayer</button></p>
 
   if (!auth.isAuthenticated) {
     return (

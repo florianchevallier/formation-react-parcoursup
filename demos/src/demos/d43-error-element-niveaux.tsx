@@ -32,7 +32,7 @@ function Layout() {
 const erreurRacine = <Erreur niveau="de la racine (le menu disparaît)" />
 const erreurPage = <Erreur niveau="de la page (le menu reste)" />
 
-const router = createMemoryRouter(
+export const router = createMemoryRouter(
   createRoutesFromElements(
     <Route path="/" element={<Layout />} errorElement={erreurRacine}>
       <Route index element={<p>Tout va bien</p>} />
@@ -44,5 +44,11 @@ const router = createMemoryRouter(
 )
 
 export default function DemoErreursNiveaux() {
-  return <RouterProvider router={router} />
+  return (
+    <>
+      <RouterProvider router={router} />
+      {/* Le routeur vit hors du composant : après une erreur, seule une navigation le remet à zéro */}
+      <button onClick={() => void router.navigate('/')}>Recommencer</button>
+    </>
+  )
 }
