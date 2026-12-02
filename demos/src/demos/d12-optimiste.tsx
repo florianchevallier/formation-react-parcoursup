@@ -5,24 +5,24 @@ export const objectif = 'Comprendre comment useOptimistic affiche le résultat a
 
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-async function enregistrerFavori(valeur: boolean): Promise<boolean> {
+async function enregistrerFavori(valeur: boolean, refuser: boolean): Promise<boolean> {
   await attendre(1000)
-  if (Math.random() < 0.3) throw new Error('Le serveur a refusé') // 1 fois sur 3 : on voit le retour arrière
+  if (refuser) throw new Error('Le serveur a refusé') // case « Le serveur refuse » cochée : on voit le retour arrière
   return valeur
 }
-
 export default function DemoOptimiste() {
   const [favori, setFavori] = useState(false)
   const [favoriAffiche, setFavoriOptimiste] = useOptimistic(favori)
-  const [, demarrer] = useTransition()
+  const [enCours, demarrer] = useTransition()
   const [erreur, setErreur] = useState<string>()
+  const [refuser, setRefuser] = useState(false)
 
   const basculer = () =>
     demarrer(async () => {
       setErreur(undefined)
       setFavoriOptimiste(!favori) // affiché tout de suite, le temps de la transition
       try {
-        setFavori(await enregistrerFavori(!favori)) // la vraie valeur remplace l'optimiste
+        setFavori(await enregistrerFavori(!favori, refuser)) // la vraie valeur remplace l'optimiste
       } catch (e) {
         setErreur((e as Error).message) // la transition se termine : l'affichage revient à `favori`
       }
@@ -30,9 +30,13 @@ export default function DemoOptimiste() {
 
   return (
     <div className="carte">
-      <button onClick={basculer} aria-pressed={favoriAffiche}>
+      <label>
+        <input type="checkbox" checked={refuser} onChange={(e) => setRefuser(e.target.checked)} /> Le serveur refuse
+      </label>
+      <button onClick={basculer} aria-pressed={favoriAffiche} aria-busy={enCours}>
         {favoriAffiche ? 'En favori' : 'Mettre en favori'}
       </button>
+      {enCours && <span> enregistrement…</span>}
       {erreur && <p className="erreur">{erreur}</p>}
     </div>
   )
