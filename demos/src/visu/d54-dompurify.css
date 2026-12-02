@@ -1,0 +1,2 @@
+/* La démo fixe cols={80} : dans la colonne de gauche, le textarea ne doit pas déborder */
+.visu-d54 textarea { max-width: 100%; box-sizing: border-box; }

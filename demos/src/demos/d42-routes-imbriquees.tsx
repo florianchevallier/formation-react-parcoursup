@@ -79,7 +79,7 @@ function Fiche() {
   )
 }
 
-const router = createMemoryRouter(
+export const router = createMemoryRouter(
   createRoutesFromElements(
     <Route path="/" element={<Racine />}>
       <Route index element={<p>Accueil</p>} />
