@@ -14,7 +14,10 @@ const L = {
   clic: ligneDe(source, 'appeler(Number(code))'),
   fetch: ligneDe(source, 'await fetch('),
   pasDException: ligneDe(source, 'fetch ne lève PAS'),
+  corps: ligneDe(source, 'reponse.json().catch'),
   journal: ligneDe(source, 'const ligne ='),
+  setJournal: ligneDe(source, 'setJournal((j)'),
+  liste: ligneDe(source, '<li key={journal.length'),
 }
 
 export default function VisuCodesHttp() {
@@ -35,7 +38,7 @@ export default function VisuCodesHttp() {
     ? {}
     : appel.status === undefined
       ? { [L.clic]: 1, [L.fetch]: 1 }
-      : { [L.clic]: 1, [L.fetch]: 1, [L.pasDException]: 2, [ligneReaction!]: 3, [L.journal]: 3 }
+      : { [L.clic]: 1, [L.fetch]: 1, [L.pasDException]: 2, [L.corps]: 2, [ligneReaction!]: 3, [L.journal]: 3, [L.setJournal]: 4, [L.liste]: 4 }
 
   return (
     <div className="visu">
@@ -46,7 +49,7 @@ export default function VisuCodesHttp() {
 
         <h2>Ce qui vient de se passer</h2>
         {!appel ? (
-          <p className="consigne">Cliquez 200, puis un code d’erreur : le code à droite montre que fetch réagit pareil, et où la réaction est décidée.</p>
+          <p className="consigne">Cliquez 200, puis un code d’erreur.</p>
         ) : (
           <ol className="etapes" aria-live="polite">
             <li>
@@ -62,13 +65,20 @@ export default function VisuCodesHttp() {
                     <strong>Le serveur répond {appel.status}</strong>, <code>reponse.ok</code> vaut {String(appel.ok)}.{' '}
                     {appel.ok
                       ? 'Tout va bien.'
-                      : 'fetch ne lève pourtant aucune exception : la promesse réussit quand même (ligne ' + L.pasDException + ').'}
+                      : 'fetch ne lève pourtant aucune exception : la promesse réussit quand même (ligne ' + L.pasDException + ').'}{' '}
+                    Le corps est lu ensuite (ligne {L.corps}), qu’il y ait une erreur ou non.
                   </div>
                 </li>
                 <li>
                   <div>
                     <strong>La réaction vient du tableau reactions</strong> (ligne {ligneReaction}), une décision d’équipe écrite une seule fois,
-                    puis s’ajoute au journal (ligne {L.journal}) :<code className="valeur">{reactions[appel.code]}</code>
+                    puis entre dans la ligne du journal (ligne {L.journal}) :<code className="valeur">{reactions[appel.code]}</code>
+                  </div>
+                </li>
+                <li>
+                  <div>
+                    <strong>setJournal ajoute la ligne en tête du journal</strong> (ligne {L.setJournal}) : React redessine la liste (ligne{' '}
+                    {L.liste}).
                   </div>
                 </li>
               </>
