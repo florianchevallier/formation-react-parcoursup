@@ -73,14 +73,13 @@ export default function VisuRjsf() {
 
         <h2>Ce qui vient de se passer</h2>
         {!trace ? (
-          <p className="consigne">
-            Aucun champ n’est écrit dans le JSX : RJSF les fabrique à partir de l’objet schema. Tapez dans un champ, puis cliquez sur « Créer ».
-          </p>
+          <p className="consigne">Tapez dans un champ, puis cliquez sur « Créer ».</p>
         ) : trace.geste === 'saisie' ? (
           <ol className="etapes" aria-live="polite">
             <li>
               <div>
-                <strong>Vous modifiez « {nomDe(trace.champ)} »</strong>. Ce champ vient de la ligne {ligneChamp(trace.champ)} du schéma.
+                <strong>Vous modifiez « {nomDe(trace.champ)} »</strong>. Ce champ n’est écrit nulle part dans le JSX : RJSF l’a fabriqué à partir de la ligne{' '}
+                {ligneChamp(trace.champ)} du schéma.
               </div>
             </li>
             <li>

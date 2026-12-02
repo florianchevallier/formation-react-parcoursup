@@ -59,7 +59,7 @@ export default function VisuDomPurify() {
                 </>
               ) : (
                 <>
-                  <strong>Premier rendu</strong> : html vaut le texte piégé PIEGE (ligne {l.etat}). Modifiez-le pour voir la suite changer.
+                  <strong>Premier rendu</strong> : useState(PIEGE) (ligne {l.etat}) donne à html le texte piégé. Modifiez ce texte.
                 </>
               )}
             </div>
