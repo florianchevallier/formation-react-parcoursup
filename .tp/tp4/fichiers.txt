@@ -9,7 +9,6 @@ src/components/ListeFiltrable.tsx
 src/components/TableFormations.tsx
 src/components/filtrer.ts
 src/hooks/formations.ts
-src/hooks/useChargement.ts
 src/hooks/useEnLigne.ts
 src/index.css
 src/main.tsx
