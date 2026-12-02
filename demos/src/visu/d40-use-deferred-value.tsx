@@ -20,9 +20,12 @@ const valeurDeLaListe = (racine: HTMLElement) => racine.querySelector('p')?.text
 export default function VisuDeferred() {
   const [trace, setTrace] = useState<Trace | null>(null)
   const [liste, setListe] = useState('')
+  // La case « Avec useDeferredValue » vient d'être cochée (true) ou décochée (false)
+  const [caseCochee, setCaseCochee] = useState<boolean | null>(null)
 
   function frappe(e: ChangeEvent<HTMLDivElement>) {
     const champ = e.target as unknown as HTMLInputElement
+    setCaseCochee(champ.type === 'checkbox' ? champ.checked : null)
     if (champ.type === 'checkbox') return
     const avec = e.currentTarget.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked ?? false
     setTrace({ saisie: champ.value, avec, frappe: e.nativeEvent.timeStamp })
@@ -39,6 +42,7 @@ export default function VisuDeferred() {
   })
 
   const l = {
+    caseDiff: ligneDe(source, 'setDifferer(e.target.checked)'),
     recherche: ligneDe(source, 'const [recherche, setRecherche]'),
     differee: ligneDe(source, 'const differee = useDeferredValue'),
     utilisee: ligneDe(source, 'const utilisee'),
@@ -47,7 +51,9 @@ export default function VisuDeferred() {
     calcul: ligneDe(source, 'occuper(120)'),
   }
   let reperes: Record<number, number> = {}
-  if (trace) {
+  if (caseCochee !== null) {
+    reperes = { [l.caseDiff]: 1, [l.utilisee]: 2 }
+  } else if (trace) {
     reperes = trace.avec
       ? { [l.saisie]: 1, [l.differee]: 1, [l.gris]: 1, [l.calcul]: 2, ...(trace.fin !== undefined ? { [l.utilisee]: 3 } : {}) }
       : { [l.saisie]: 1, [l.utilisee]: 1, [l.calcul]: 2 }
@@ -67,8 +73,28 @@ export default function VisuDeferred() {
         </p>
 
         <h2>Ce qui vient de se passer</h2>
-        {!trace ? (
-          <p className="consigne">Tapez « toulouse » vite, sans puis avec useDeferredValue : le code à droite montre les lignes exécutées.</p>
+        {caseCochee !== null ? (
+          <ol className="etapes" aria-live="polite">
+            <li>
+              <div>
+                <strong>setDifferer({String(caseCochee)})</strong> (ligne {l.caseDiff}) : <code>differer</code> passe de {String(!caseCochee)} à{' '}
+                {String(caseCochee)}, React redessine le composant.
+              </div>
+            </li>
+            <li>
+              <div>
+                <strong>
+                  <code>utilisee</code> prend maintenant {caseCochee ? 'differee' : 'recherche'}
+                </strong>{' '}
+                (ligne {l.utilisee}).{' '}
+                {caseCochee
+                  ? 'Les prochaines frappes mettront à jour le champ d’abord, la liste ensuite.'
+                  : 'Chaque frappe attendra de nouveau le calcul de la liste.'}
+              </div>
+            </li>
+          </ol>
+        ) : !trace ? (
+          <p className="consigne">Tapez « toulouse » vite.</p>
         ) : trace.avec ? (
           <ol className="etapes" aria-live="polite">
             <li>
