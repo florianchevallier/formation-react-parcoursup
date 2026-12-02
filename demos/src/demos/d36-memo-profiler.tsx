@@ -13,7 +13,7 @@ const candidats: Candidat[] = Array.from({ length: 5000 }, (_, i) => ({ nom: `Ca
 
 // Garde ceux qui ont au moins noteMin, du meilleur au moins bon.
 // Ralenti exprès (60 ms) pour que le Profiler le montre.
-function classer(noteMin: number): Candidat[] {
+export function classer(noteMin: number): Candidat[] {
   const debut = performance.now()
   while (performance.now() - debut < 60) {
     // attente active

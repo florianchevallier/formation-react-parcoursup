@@ -7,12 +7,12 @@ export const titre = 'D18 · ProtectedRoute avec permissionAction'
 export const objectif = 'Savoir protéger une route par une permission : attendre pendant le chargement, refuser un connecté sans le droit au lieu de le renvoyer vers la connexion.'
 
 type PermissionAction = 'formation:lire' | 'formation:modifier'
-const permissions: Record<string, PermissionAction[]> = {
+export const permissions: Record<string, PermissionAction[]> = {
   lecteur: ['formation:lire'],
   gestionnaire: ['formation:lire', 'formation:modifier'],
 }
 
-function useRoles(): string[] {
+export function useRoles(): string[] {
   const jeton = useAuth().user?.access_token
   if (!jeton) return []
   const charge = JSON.parse(atob(jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
@@ -29,7 +29,7 @@ function ProtectedRoute({ element, permissionAction }: { element: ReactElement; 
   return element
 }
 
-const router = createMemoryRouter(
+export const router = createMemoryRouter(
   createRoutesFromElements(
     <Route
       path="/"
