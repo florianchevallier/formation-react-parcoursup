@@ -59,7 +59,7 @@ export default function VisuReducer() {
 
         <h2>Ce qui vient de se passer</h2>
         {!trace || !lignes ? (
-          <p className="consigne">Cliquez sur un bouton ou cochez un vœu : le code à droite montre les lignes exécutées.</p>
+          <p className="consigne">Cliquez sur Ajouter.</p>
         ) : (
           <ol className="etapes" aria-live="polite">
             <li>
