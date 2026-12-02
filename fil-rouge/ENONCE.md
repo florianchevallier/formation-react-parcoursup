@@ -20,7 +20,7 @@ Ouvrez http://localhost:5173/formations. Vous retrouvez la fin du TP3 : le menu,
 
 Nouveau : au démarrage, `main.tsx` lance une **fausse API** (MSW, Mock Service Worker). Elle répond dans le navigateur aux adresses `/kinto/v1/…`, avec la même forme que l'API Kinto de votre projet, après 150 ms d'attente. Personne ne l'appelle encore : c'est le but du TP.
 
-6 des 7 tests du terminal 2 sont rouges. « Formation introuvable. » est déjà vert : il doit le rester.
+7 des 8 tests du terminal 2 sont rouges. « Formation introuvable. » est déjà vert : il doit le rester.
 
 ## 2. Où vous travaillez
 
@@ -58,9 +58,8 @@ Les pages (`FormationsPage`, `FormationDetailPage`) affichent déjà les trois c
 
 À l'écran d'abord : la liste et le détail s'affichent comme avant, après un bref « Chargement… ». Dans l'onglet Réseau, les appels `/kinto/…` apparaissent. L'adresse `/formations/initiale/bts/inconnue` affiche « Formation introuvable. ».
 
-Puis les tests du terminal 2 : le TP est fini quand les 7 tests de `tp4-hook-contexte` sont verts **et** que `npm run lint -w fil-rouge` ne signale rien.
+Puis les tests du terminal 2 : le TP est fini quand les 8 tests de `tp4-hook-contexte` sont verts **et** que `npm run lint -w fil-rouge` ne signale rien.
 
-**Dans votre code** : quels contextes existent (cherchez `createContext`) ? Qui les fournit, qui les lit ? Quels hooks maison (`export function use`) ? Partagent-ils une logique, ou un état ? Comment vos tests remplacent-ils une dépendance ?
 
 ## Bonus (si vous avez fini)
 
