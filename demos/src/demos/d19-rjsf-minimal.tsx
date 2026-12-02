@@ -38,7 +38,7 @@ export default function DemoRjsf() {
         schema={schema}
         uiSchema={uiSchema}
         validator={validator}
-        liveValidate="onChange" // RJSF 6.11 : 'onChange' | 'onBlur' (le booléen est déprécié)
+        liveValidate="onChange" // vérifie le formulaire à chaque frappe
         showErrorList={false}
         noHtml5Validate
         onSubmit={({ formData }) => setResultat(formData)}

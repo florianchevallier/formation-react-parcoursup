@@ -11,7 +11,7 @@ interface Utilisateur {
 // 1. Le contrat (valeur par défaut null = « pas de fournisseur »)
 const UtilisateurContext = createContext<Utilisateur | null>(null)
 
-// 2. Le fournisseur : React 19 écrit <Context value>, plus besoin de .Provider
+// 2. Le fournisseur : <UtilisateurContext value={…}> donne la valeur à tous les composants en dessous
 function FournisseurUtilisateur({ utilisateur, children }: { utilisateur: Utilisateur; children: ReactNode }) {
   return <UtilisateurContext value={utilisateur}>{children}</UtilisateurContext>
 }
