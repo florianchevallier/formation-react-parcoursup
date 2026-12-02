@@ -1,10 +1,12 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import source from '../demos/d11-actions.tsx?raw'
 import DemoActions from '../demos/d11-actions'
 import { CodeSource, ligneDe } from './CodeSource'
 import { montrer, useObserverDom } from './observer-dom'
 
 interface Trace {
+  // Une frappe dans le champ, avant tout envoi
+  frappe?: boolean
   saisie: string
   debut: number
   // Vrai dès que le bouton a été vu désactivé : l'envoi a commencé
@@ -22,9 +24,14 @@ export default function VisuActions() {
     setTrace({ saisie, debut: performance.now() })
   }
 
+  // Une frappe : le champ n'a ni value ni onChange, aucune ligne de la démo ne s'exécute
+  function frappe(e: ChangeEvent<HTMLDivElement>) {
+    setTrace({ frappe: true, saisie: (e.target as unknown as HTMLInputElement).value, debut: performance.now() })
+  }
+
   // Le bouton redevient actif : l'action a fini, on relève le nouvel état affiché et le contenu du champ
   const ref = useObserverDom<HTMLDivElement>((racine) => {
-    if (!trace || trace.fin) return
+    if (!trace || trace.frappe || trace.fin) return
     if (racine.querySelector('button')?.disabled) {
       if (!trace.occupe) setTrace({ ...trace, occupe: true })
       return
@@ -50,18 +57,34 @@ export default function VisuActions() {
     retour: ligneDe(source, fin?.etat.erreur ? 'return { erreur' : 'return { message'),
     champ: ligneDe(source, '<input name="intitule"'),
   }
-  const reperes = !trace ? {} : fin ? { [lignes.form]: 1, [lignes.action]: 2, [lignes.retour]: 3, [lignes.champ]: 4 } : { [lignes.form]: 1, [lignes.action]: 2, [lignes.bouton]: 2 }
+  const reperes = !trace
+    ? {}
+    : trace.frappe
+      ? { [lignes.champ]: 1 }
+      : fin
+        ? { [lignes.form]: 1, [lignes.action]: 2, [lignes.retour]: 3, [lignes.champ]: 4 }
+        : { [lignes.form]: 1, [lignes.action]: 2, [lignes.bouton]: 3 }
 
   return (
     <div className="visu">
       <div>
-        <div ref={ref} onSubmitCapture={soumis}>
+        <div ref={ref} onSubmitCapture={soumis} onChangeCapture={frappe}>
           <DemoActions />
         </div>
 
         <h2>Ce qui vient de se passer</h2>
         {!trace ? (
-          <p className="consigne">Tapez « ab » puis Enregistrer, puis un intitulé plus long : le code à droite montre les lignes exécutées.</p>
+          <p className="consigne">Tapez « ab » puis cliquez sur Enregistrer.</p>
+        ) : trace.frappe ? (
+          <ol className="etapes" aria-live="polite">
+            <li>
+              <div>
+                <strong>La frappe ne passe pas par React</strong> : le champ (ligne {lignes.champ}) n’a ni <code>value</code> ni <code>onChange</code>,
+                aucune ligne de la démo ne s’exécute. Le texte reste dans le champ du navigateur ; React le lira à l’envoi, par son <code>name</code>.
+                <code className="valeur">intitule = {montrer(trace.saisie)}</code>
+              </div>
+            </li>
+          </ol>
         ) : (
           <ol className="etapes" aria-live="polite">
             <li>
@@ -75,7 +98,7 @@ export default function VisuActions() {
               <div>
                 <strong>React appelle enregistrer(état précédent, FormData)</strong> (ligne {lignes.action}).{' '}
                 {fin ? `L’attente a duré ${fin.ms} ms.` : 'En attente…'} Pendant ce temps, <code>enCours</code> vaut true : le champ et le bouton sont
-                désactivés, le bouton affiche « Envoi… » (ligne {lignes.bouton}).
+                désactivés, et useFormStatus donne <code>pending = true</code> au bouton : « Envoi… » (ligne {lignes.bouton}).
               </div>
             </li>
             {fin && (
