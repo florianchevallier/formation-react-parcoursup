@@ -209,10 +209,7 @@ export default function VisuMemo() {
             <Etapes t={trace} />
           </ol>
         ) : (
-          <p className="consigne">
-            Tapez une lettre dans le commentaire, puis cochez « Mémoïser » et tapez encore. À chaque geste : classer est-il
-            refait, et Classement est-il redessiné ?
-          </p>
+          <p className="consigne">Tapez une lettre dans le commentaire.</p>
         )}
       </div>
 
