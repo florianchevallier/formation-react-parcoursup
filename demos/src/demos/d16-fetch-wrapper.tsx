@@ -23,7 +23,7 @@ function entetes(options: Options): Headers {
 }
 
 // Générique : l'appelant dit ce qu'il attend, TS le vérifie à l'usage (pas à l'exécution !)
-async function http<T>(url: string, options: Options = {}): Promise<T> {
+export async function http<T>(url: string, options: Options = {}): Promise<T> {
   const reponse = await fetch(url, {
     method: options.methode ?? 'GET',
     headers: entetes(options),
@@ -41,7 +41,7 @@ const API = '/kinto/v1/buckets/catalogue/collections/formations/records'
 const modif = { methode: 'PATCH', corps: { data: { places: 40 } } }
 
 // Dans l'ordre des slides : les en-têtes et le jeton d'abord, le statut d'erreur ensuite
-const requetes: { libelle: string; url: string; options: Options }[] = [
+export const requetes: { libelle: string; url: string; options: Options }[] = [
   { libelle: 'GET /records', url: API, options: {} },
   { libelle: 'PATCH /records/f1 sans jeton', url: `${API}/f1`, options: modif },
   { libelle: 'PATCH /records/f1 avec jeton', url: `${API}/f1`, options: { ...modif, jeton: 'demo' } },
@@ -133,7 +133,7 @@ function Reponse({ resultat }: { resultat: Resultat }) {
         <h3>Réponse</h3>
         <dl>
           <dt>Statut HTTP</dt>
-          <dd>2xx, reponse.ok vaut true</dd>
+          <dd>200, reponse.ok vaut true</dd> {/* http() ne renvoie que les données : le mock répond 200 à chaque succès */}
           <dt>http() renvoie</dt>
           <dd>{Array.isArray(d) ? `une liste de ${d.length} formations` : `la formation « ${d.intitule} », ${d.places} places`}</dd>
         </dl>
