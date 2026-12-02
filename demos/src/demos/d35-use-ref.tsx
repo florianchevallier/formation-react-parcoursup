@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export const titre = 'D35 · useRef : une boîte hors du rendu'
 export const objectif = 'Savoir quand utiliser une ref : garder une valeur entre les rendus sans redessiner l’écran, ou accéder à un nœud du DOM.'
@@ -19,6 +19,10 @@ export default function DemoUseRef() {
     window.clearInterval(timer.current)
     timer.current = undefined
   }
+
+  useEffect(() => {
+    return () => window.clearInterval(timer.current)
+  }, [])
 
   return (
     <>
