@@ -99,7 +99,7 @@ const PageLente = lazy(async () => {
 })
 
 // Même forme que votre main.tsx : createRoutesFromElements + route racine qui porte le layout
-const router = createMemoryRouter(
+export const router = createMemoryRouter(
   createRoutesFromElements(
     <Route path="/" element={<Layout />}>
       <Route index element={<p>Accueil</p>} />
