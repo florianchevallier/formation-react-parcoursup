@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useApi } from '../api/useApi'
-import type { Formation } from '../types'
+import { estMode, LIBELLES_MODE, type Formation } from '../types'
 import NotFoundPage from './NotFoundPage'
 
 export default function FormationDetailPage() {
@@ -14,9 +14,8 @@ export default function FormationDetailPage() {
     api.get<Formation>(`/formations/records/${id}`).then(setFormation).catch(setErreur)
   }, [api, id])
 
-  // Bonus TP3 : useParams ne renvoie que des string | undefined, rien ne garantit que :mode est valide.
-  // Le test vient après les hooks (règle des hooks : jamais de return avant un hook).
-  if (mode !== 'initiale' && mode !== 'apprentissage') return <NotFoundPage />
+  // Bonus TP3. Après les hooks : jamais de return avant un hook. useParams ne garantit pas que :mode est valide.
+  if (!estMode(mode)) return <NotFoundPage />
 
   if (erreur) return <p role="alert">Erreur : {erreur.message}</p>
   if (!f) return <p>Chargement…</p>
@@ -30,7 +29,7 @@ export default function FormationDetailPage() {
         <dt>Ville</dt>
         <dd>{f.ville}</dd>
         <dt>Mode</dt>
-        <dd>{f.mode === 'initiale' ? 'Formation initiale' : 'Apprentissage'}</dd>
+        <dd>{LIBELLES_MODE[f.mode]}</dd>
         <dt>Places</dt>
         <dd>{f.places}</dd>
         <dt>Mots-clés</dt>
