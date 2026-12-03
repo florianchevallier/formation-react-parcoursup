@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
-import type { Formation } from '../types'
+import { LIBELLES_MODE, type Formation } from '../types'
 import { filtrerFormations, type Filtres } from './filtrer'
 import { TableFormations } from './TableFormations'
 
@@ -38,8 +38,11 @@ export function ListeFiltrable({ formations }: { formations: Formation[] }) {
           Mode
           <select value={filtres.mode} onChange={changerMode}>
             <option value="tous">Tous</option>
-            <option value="initiale">Formation initiale</option>
-            <option value="apprentissage">Apprentissage</option>
+            {Object.entries(LIBELLES_MODE).map(([mode, libelle]) => (
+              <option key={mode} value={mode}>
+                {libelle}
+              </option>
+            ))}
           </select>
         </label>
         <label>
