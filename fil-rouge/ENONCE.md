@@ -1,85 +1,70 @@
-# TP5 · Un FetchWrapper typé, avec le jeton Bearer
+# TP5 · Charger les formations à la main
 
-**À la fin du TP** : à l'écran, rien ne change : une formation inconnue affiche toujours « Formation introuvable. ». La différence est dans les coulisses : tous les appels de l'appli passent par votre client HTTP, qui envoie le jeton quand il y en a un et transforme chaque réponse d'erreur (404, 401…) en erreur qui porte son statut. Les 10 tests du TP5 passent au vert.
+**Le résultat** : la même liste qu'hier, chargée par votre propre `fetch`. Si l'API répond une erreur, l'écran l'affiche : « Erreur : HTTP 404 ».
 
-Les 10 tests du TP5 au vert :
+**Ce que vous apprenez** : faire un appel API dans un composant, avec trois outils : `useState` garde la réponse, `useEffect` lance l'appel, `fetch` le fait. Et tester `reponse.ok`, parce que `fetch` ne lève **pas** d'exception sur un 404 ou un 500.
 
-![La sortie des tests TP5, les 10 tests au vert](tp5-attendu.png)
-
-**Ce que vous apprenez** : écrire le client HTTP par lequel passent tous les appels de l'appli. Il ajoute les en-têtes et le jeton, et transforme toute réponse d'erreur en `HttpError`, qui transporte le statut.
-
-## 1. Lancez l'application et les tests
+## 1. Lancez l'application
 
 ```bash
-git stash                 # met votre TP4 de côté, sinon git refuse de changer de branche
+git stash              # met votre TP4 de côté, sinon git refuse de changer de branche
 git switch tp-5-debut
-npm run fil-rouge                                   # terminal 1
-npm test -w fil-rouge -- tp5-fetch-wrapper --watch  # terminal 2
+npm run fil-rouge
 ```
 
-Ouvrez http://localhost:5173/formations. L'appli est celle d'hier soir : la liste et le détail viennent de l'API simulée. Elle marche déjà, parce qu'une version minimale du FetchWrapper est fournie. Ce TP ne change rien à l'écran : **c'est le terminal des tests qui vous dit où vous en êtes**. Au départ, 6 tests sur 10 sont rouges.
+Ouvrez http://localhost:5173/formations : la liste s'affiche, chargée par `useFormations()` (le TP d'hier). C'est cet appel que vous remplacez.
 
 ## 2. Où vous travaillez
 
-Un seul fichier : `fil-rouge/src/api/fetchWrapper.ts`.
+Un seul fichier : `fil-rouge/src/pages/FormationsPage.tsx`.
+
+L'adresse de l'API (même forme que Kinto) :
 
 ```
-pages/FormationDetailPage.tsx   affiche chargement, données ou erreur
-  ↓ useFormation(id)
-hooks/formations.ts             l'état du chargement et l'annulation (TP4)
-  ↓ api.lireFormation(id)
-api/formations.ts               connaît les adresses de l'API (Kinto)
-  ↓ http.get(chemin)
-api/fetchWrapper.ts             ← vous êtes ici : en-têtes, jeton, erreurs
-  ↓ fetch()
-la fausse API (MSW), dans le navigateur
+/kinto/v1/buckets/catalogue/collections/formations/records
 ```
 
-Au départ, le fichier contient :
-
-- la classe `HttpError` (statut, message, corps de la réponse), **déjà écrite** ;
-- un `get` minimal : il n'envoie aucun en-tête, et il plante si la réponse d'erreur n'est pas du JSON ;
-- un `patch` qui lève « TODO TP5 : patch ».
-
-`creerFetchWrapper` reçoit l'adresse de l'API et une **fonction** `lireJeton`, pas le jeton lui-même : le jeton change toutes les deux minutes, on le relit à chaque requête.
-
-Il n'y a pas encore de connexion dans l'appli : `api/ApiContext.tsx` passe `() => undefined`, donc aucun jeton ne part. **Au TP6, le jeton viendra de Keycloak.** En attendant, ce sont les tests qui fournissent un jeton et vérifient l'en-tête `Authorization`.
+Kinto range la liste dans un champ `data` : `{ "data": [ … ] }`.
 
 ## 3. À faire
 
-Dans `fetchWrapper.ts` :
+1. Dans `FormationsPage.tsx`, remplacez `useFormations()` par deux `useState` (`formations`, `erreur`) et un `useEffect` :
 
-1. Écrivez une fonction interne `requete<T>(chemin, init)` qui fait le `fetch`. `get` et `patch` l'appellent : les règles ci-dessous s'écrivent une seule fois.
-2. **En-têtes** (avec `new Headers(init.headers)`, puis `headers.set(…)`) :
-   - `Accept: application/json` toujours ;
-   - `Content-Type: application/json` s'il y a un corps ;
-   - `Authorization: Bearer <jeton>` si `lireJeton()` renvoie un jeton. Appelez `lireJeton()` **dans** `requete`, pas une seule fois au début de `creerFetchWrapper`.
-3. **`patch<T>(chemin, donnees, signal?)`** : méthode `PATCH`, corps `JSON.stringify(donnees)`.
-4. **Lire le corps une seule fois** : un `204` n'a pas de corps, ne le lisez pas (`undefined`). Sinon `await reponse.json().catch(() => undefined)` : un corps qui n'est pas du JSON (une page « Bad Gateway » en texte) ne doit pas masquer le statut.
-5. **Si `!reponse.ok`** : levez `new HttpError(reponse.status, message, corps)`, avec le `message` de l'API s'il existe, sinon `reponse.statusText`. Sinon, renvoyez le corps typé : `return corps as T`.
-6. Le `signal` de l'appelant doit toujours arriver jusqu'à `fetch` : c'est lui qui annule la requête quand on change de page (TP4).
+   ```tsx
+   import { useEffect, useState } from 'react'
+   import type { Formation } from '../types'
 
-Rappel : `fetch` ne lève **pas** d'exception sur un 404 ou un 500. Il ne rejette que si le réseau est coupé. C'est à vous de regarder `reponse.ok`.
+   const URL_FORMATIONS = '/kinto/v1/buckets/catalogue/collections/formations/records'
 
-## 4. Vérifiez
+   // dans le composant :
+   const [formations, setFormations] = useState<Formation[]>()
+   const [erreur, setErreur] = useState<Error>()
 
-Dans le terminal des tests : les 10 tests sont verts. Ce qu'ils vérifient :
+   useEffect(() => {
+     fetch(URL_FORMATIONS)
+       .then((reponse) => {
+         if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`)
+         return reponse.json()
+       })
+       .then((corps) => setFormations(corps.data))
+       .catch((e: Error) => setErreur(e))
+   }, [])
+   ```
 
-- le Bearer est envoyé quand il y a un jeton, et relu à chaque requête ;
-- le PATCH part en JSON, avec son `Content-Type` ;
-- une erreur 404, 502 ou 401 devient une `HttpError` avec le bon statut ;
-- la fausse API refuse un PATCH sans jeton (401 « Jeton manquant ») et l'accepte avec un Bearer.
+2. Le rendu affiche un des trois états : l'erreur (`<p role="alert">Erreur : {erreur.message}</p>`), sinon « Chargement… », sinon `<ListeFiltrable formations={formations} />`. L'erreur d'abord : en cas d'erreur, vous n'avez pas de formations non plus.
+3. Testez `reponse.ok` : ajoutez `/zzz` au bout de l'adresse du `fetch`. L'écran doit afficher « Erreur : HTTP 404 ». Puis remettez l'adresse.
 
-Puis à l'écran : http://localhost:5173/formations/initiale/bts/inconnue affiche toujours « Formation introuvable. ». C'est la page détail qui lit `erreur.status === 404` sur votre `HttpError`.
+## 4. Fini quand
 
-Pour **voir** le Bearer partir (facultatif) : dans `api/ApiContext.tsx`, remplacez un instant `() => undefined` par `() => 'essai'`. Ouvrez les outils de développement (F12), onglet **Réseau**, rechargez la liste, cliquez sur la requête `records` : dans les en-têtes de la requête, `Accept: application/json` et `Authorization: Bearer essai`. Remettez ensuite `() => undefined`.
+- http://localhost:5173/formations affiche la liste, comme hier ;
+- avec `/zzz` au bout de l'adresse du `fetch`, l'écran affiche « Erreur : HTTP 404 », et pas « Chargement… » pour toujours ;
+- facultatif, les deux tests du TP5 sont verts : `npm test -w fil-rouge -- tp5`.
 
-**Dans votre code** : ouvrez le client HTTP de votre projet. Comment obtient-il le jeton : le reçoit-il une fois, ou le relit-il à chaque appel ? Que fait-il sur un 401 ? Les erreurs portent-elles leur statut ? Et dans `vite.config.ts`, y a-t-il un `server.proxy` (c'est lui qui évite les erreurs CORS en développement) ?
+Pièges fréquents : `setFormations(corps)` au lieu de `corps.data` (« formations.filter is not a function ») ; le `[]` oublié à la fin de l'effet (l'onglet Réseau défile sans fin).
+
+**Dans votre code** : cherchez un `fetch` dans votre projet. Qui teste `reponse.ok` ? Qui ajoute le jeton ?
 
 ## Bonus (si vous avez fini)
 
-Tests : `npm test -w fil-rouge -- tp5-bonus`
-
-1. **`post<T>(chemin, donnees, signal?)`** : comme `patch`, en `POST`.
-2. **Délai maximal** : `creerFetchWrapper(url, lireJeton, { delaiMs: 5000 })` abandonne une requête trop lente (erreur `TimeoutError`) sans perdre le `signal` de l'appelant. Indices : `AbortSignal.timeout(ms)`, `AbortSignal.any([s1, s2])`.
-3. **Sur un 401 : renouveler, puis rejouer** : l'option `{ surNonAutorise: async () => … }` est appelée sur un 401 (elle renouvellera le jeton au TP6) ; la requête est ensuite rejouée **une seule fois**, avec le nouveau jeton. Indice : un paramètre `rejouee = false` sur `requete`. Pourquoi une seule fois ? Écrivez la réponse en commentaire.
+1. **Un bouton « + 1 place »** sur BUT Informatique (`f3`), au-dessus de la liste : un `PATCH` sur `${URL_FORMATIONS}/f3`, avec l'en-tête `'Content-Type': 'application/json'` et le corps `JSON.stringify({ data: { places: 121 } })`. L'appel part du clic, pas d'un effet. Sans jeton, la fausse API répond 401 : affichez « Erreur : HTTP 401 ».
+2. **Le jeton** : ajoutez l'en-tête `Authorization: 'Bearer essai'`. Le PATCH passe : l'onglet Réseau montre 200, et la réponse contient 121 places. La liste ne bouge pas toute seule (et un F5 remet la fausse API à zéro) : mettez à jour le state avec la formation renvoyée, `corps.data`.
