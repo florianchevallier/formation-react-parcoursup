@@ -7,7 +7,8 @@ export const objectif = 'Recalculer un filtre seulement quand ce dont il dépend
 // Pourquoi « filtrage » à chaque « J'aime » : setJaime redessine le composant,
 // et tout le corps de la fonction se réexécute, filtrer compris.
 
-const FORMATIONS = Array.from({ length: 5000 }, (_, i) => `Formation ${i + 1} · ${['BTS', 'BUT', 'Licence', 'CPGE'][i % 4]}`)
+const TYPES = ['BTS', 'BUT', 'Licence', 'CPGE']
+const FORMATIONS = Array.from({ length: 5000 }, (_, i) => `Formation ${i + 1} · ${TYPES[i % 4]}`)
 
 function filtrer(recherche: string) {
   console.log('filtrage')

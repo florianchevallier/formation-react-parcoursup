@@ -7,7 +7,11 @@ export const objectif = 'Ranger toutes les règles de modification dans un reduc
 
 const CAPACITE = 3
 
-type Action = { type: 'inscrire' } | { type: 'desister' } | { type: 'reinitialiser' } | { type: 'inscrireGroupe'; nombre: number }
+type Action =
+  | { type: 'inscrire' }
+  | { type: 'desister' }
+  | { type: 'reinitialiser' }
+  | { type: 'inscrireGroupe'; nombre: number } // bonus
 
 // Une fonction pure : l'état d'avant + l'action → l'état d'après
 function placesReducer(inscrits: number, action: Action): number {

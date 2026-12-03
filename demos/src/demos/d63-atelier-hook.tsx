@@ -5,15 +5,16 @@ export const objectif = 'Sortir une logique réutilisable dans un hook : useStoc
 
 // CORRIGÉ
 
-function useStockageLocal(cle: string, valeurInitiale: string) {
-  // La fonction passée à useState ne s'exécute qu'au premier rendu
+function useStockageLocal(cle: string, valeurInitiale: string): [string, (v: string) => void] {
+  // La fonction passée à useState ne s'exécute qu'au premier rendu.
+  // ?? : si getItem renvoie null (rien d'enregistré), on prend valeurInitiale
   const [valeur, setValeur] = useState(() => localStorage.getItem(cle) ?? valeurInitiale)
 
   useEffect(() => {
     localStorage.setItem(cle, valeur)
   }, [cle, valeur])
 
-  return [valeur, setValeur] as const // as const : un tuple, comme useState
+  return [valeur, setValeur]
 }
 
 export default function AtelierHook() {

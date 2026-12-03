@@ -27,7 +27,10 @@ export default function AtelierRef() {
       <button onClick={mesurer}>Mesurer</button>
       <div
         ref={carte}
-        style={{ width: '60%', padding: '1.5rem', marginTop: '1rem', borderRadius: 12, background: '#1d4ed8', color: 'white' }}
+        style={{
+          width: '60%', padding: '1.5rem', marginTop: '1rem',
+          borderRadius: 12, background: '#1d4ed8', color: 'white',
+        }}
       >
         <p style={{ fontSize: '2rem', margin: 0 }}>{largeur === null ? '? px' : `${largeur} px`}</p>
         {largeur !== null && largeur < 400 && <p style={{ margin: 0, fontWeight: 'bold' }}>Format mobile</p>}
