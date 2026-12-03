@@ -1,19 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export const titre = 'Atelier 4 · Un hook maison : un brouillon qui survit au F5'
 export const objectif = 'Sortir une logique réutilisable dans un hook : useStockageLocal.'
 
-// À FAIRE
-// 1. Écrivez le hook useStockageLocal(cle: string, valeurInitiale: string),
-//    qui renvoie [valeur, setValeur] comme useState :
-//    - au premier rendu, il lit localStorage.getItem(cle) (valeurInitiale si rien) ;
-//    - à chaque changement de valeur, il écrit localStorage.setItem(cle, valeur) (dans un useEffect).
-// 2. Utilisez-le pour les deux champs ci-dessous, avec deux clés différentes.
-// Fini quand : vous tapez, F5, le texte est toujours là ; les deux champs ne se mélangent pas.
+// CORRIGÉ
+
+function useStockageLocal(cle: string, valeurInitiale: string) {
+  // La fonction passée à useState ne s'exécute qu'au premier rendu
+  const [valeur, setValeur] = useState(() => localStorage.getItem(cle) ?? valeurInitiale)
+
+  useEffect(() => {
+    localStorage.setItem(cle, valeur)
+  }, [cle, valeur])
+
+  return [valeur, setValeur] as const // as const : un tuple, comme useState
+}
 
 export default function AtelierHook() {
-  const [motivation, setMotivation] = useState('')
-  const [remarque, setRemarque] = useState('')
+  const [motivation, setMotivation] = useStockageLocal('atelier-motivation', '')
+  const [remarque, setRemarque] = useStockageLocal('atelier-remarque', '')
 
   return (
     <div className="carte">

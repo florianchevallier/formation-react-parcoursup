@@ -1,28 +1,40 @@
-import { useState } from 'react'
+import { useReducer } from 'react'
 
 export const titre = 'Atelier 2 · useReducer : les places d’une formation'
 export const objectif = 'Ranger toutes les règles de modification dans un reducer.'
 
-// À FAIRE : remplacer les trois setInscrits par un useReducer.
-// 1. Écrire le type Action : 'inscrire' | 'desister' | 'reinitialiser'.
-// 2. Écrire placesReducer(inscrits, action) : jamais moins de 0, jamais plus que CAPACITE.
-// 3. Dans le composant : const [inscrits, dispatch] = useReducer(placesReducer, 0).
-// Fini quand : les boutons marchent comme avant, et le composant n'a plus aucune règle.
-// Bonus : une action 'inscrireGroupe' avec un nombre (inscrire 2 personnes d'un coup).
+// CORRIGÉ
 
 const CAPACITE = 3
 
+type Action = { type: 'inscrire' } | { type: 'desister' } | { type: 'reinitialiser' } | { type: 'inscrireGroupe'; nombre: number }
+
+// Une fonction pure : l'état d'avant + l'action → l'état d'après
+function placesReducer(inscrits: number, action: Action): number {
+  switch (action.type) {
+    case 'inscrire':
+      return Math.min(inscrits + 1, CAPACITE)
+    case 'desister':
+      return Math.max(inscrits - 1, 0)
+    case 'reinitialiser':
+      return 0
+    case 'inscrireGroupe': // bonus
+      return Math.min(inscrits + action.nombre, CAPACITE)
+  }
+}
+
 export default function AtelierReducer() {
-  const [inscrits, setInscrits] = useState(0)
+  const [inscrits, dispatch] = useReducer(placesReducer, 0)
 
   return (
     <div className="carte">
       <p>
         {inscrits} / {CAPACITE} places prises {inscrits === CAPACITE && '· complet'}
       </p>
-      <button onClick={() => setInscrits((n) => Math.min(n + 1, CAPACITE))}>Inscrire</button>
-      <button onClick={() => setInscrits((n) => Math.max(n - 1, 0))}>Désister</button>
-      <button onClick={() => setInscrits(0)}>Réinitialiser</button>
+      <button onClick={() => dispatch({ type: 'inscrire' })}>Inscrire</button>
+      <button onClick={() => dispatch({ type: 'desister' })}>Désister</button>
+      <button onClick={() => dispatch({ type: 'reinitialiser' })}>Réinitialiser</button>
+      <button onClick={() => dispatch({ type: 'inscrireGroupe', nombre: 2 })}>Inscrire 2 personnes</button>
     </div>
   )
 }

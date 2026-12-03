@@ -1,12 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 export const titre = 'Atelier 3 · useMemo : ne pas refiltrer pour rien'
 export const objectif = 'Recalculer un filtre seulement quand ce dont il dépend change.'
 
-// À FAIRE
-// 1. Console ouverte, cliquez sur « J'aime » : « filtrage » s'affiche à chaque clic. Pourquoi ?
-// 2. Envelopper le calcul de `visibles` dans useMemo, avec les bonnes dépendances.
-// Fini quand : « J'aime » n'affiche plus « filtrage », mais taper dans le champ, si.
+// CORRIGÉ
+// Pourquoi « filtrage » à chaque « J'aime » : setJaime redessine le composant,
+// et tout le corps de la fonction se réexécute, filtrer compris.
 
 const FORMATIONS = Array.from({ length: 5000 }, (_, i) => `Formation ${i + 1} · ${['BTS', 'BUT', 'Licence', 'CPGE'][i % 4]}`)
 
@@ -19,7 +18,8 @@ export default function AtelierMemo() {
   const [recherche, setRecherche] = useState('')
   const [jaime, setJaime] = useState(0)
 
-  const visibles = filtrer(recherche)
+  // Recalculé seulement quand recherche change ; sinon React rend le résultat gardé
+  const visibles = useMemo(() => filtrer(recherche), [recherche])
 
   return (
     <div className="carte">
