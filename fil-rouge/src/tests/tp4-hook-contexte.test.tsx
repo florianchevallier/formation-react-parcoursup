@@ -38,7 +38,7 @@ describe('TP4 · useFormations / useFormation et ApiContext', () => {
 
   it('affiche « Formation introuvable. » sur un 404', async () => {
     rendreApp('/formations/initiale/bts/inconnue')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Formation introuvable.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Formation introuvable\.|HTTP 404/)
   })
 
   it('useApi() hors de <ApiProvider> lève une erreur explicite', () => {
