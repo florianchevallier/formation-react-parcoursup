@@ -7,7 +7,7 @@ import { server } from '../test/setup'
 
 const URL_TEST = 'http://api.test'
 
-describe('TP5 · FetchWrapper', () => {
+describe('FetchWrapper (le client HTTP du fil rouge)', () => {
   it('renvoie le JSON typé', async () => {
     server.use(http.get(`${URL_TEST}/ping`, () => HttpResponse.json({ pong: true })))
     const api = creerFetchWrapper(URL_TEST, () => undefined)
