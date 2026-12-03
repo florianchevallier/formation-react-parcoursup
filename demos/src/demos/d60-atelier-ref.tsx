@@ -1,38 +1,32 @@
 import { useState } from 'react'
 
-export const titre = 'Atelier 1 · useRef : le champ de recherche'
-export const objectif = 'Donner le focus à un champ, et compter les frappes sans redessiner l’écran.'
+export const titre = 'Atelier 1 · useRef : mesurer une carte'
+export const objectif = 'Accéder à un élément du DOM avec une ref pour lire sa largeur.'
 
 // À FAIRE
-// 1. « Rechercher » avec un champ vide : mettre le curseur dans le champ (focus).
-// 2. Compter les frappes dans une ref (pas dans un state).
-//    « Combien de frappes ? » affiche le total dans la console.
-// Fini quand : le focus marche, et taper dans le champ n'ajoute aucun rendu en plus du texte.
+// 1. Poser une ref sur la carte bleue (useRef<HTMLDivElement>(null) et ref={…}).
+// 2. « Mesurer » range sa largeur (ref.current.offsetWidth) dans le state `largeur`.
+// Fini quand : « Mesurer » affiche la largeur en px, et le badge « format mobile »
+// apparaît si on rétrécit la fenêtre sous 400 px de carte puis qu'on remesure.
+// Bonus : remesurer tout seul quand la fenêtre change de taille
+// (window.addEventListener('resize', …) dans un useEffect, sans oublier le nettoyage).
 
 export default function AtelierRef() {
-  const [texte, setTexte] = useState('')
-  const [resultat, setResultat] = useState('')
+  const [largeur, setLargeur] = useState<number | null>(null)
 
-  const rechercher = () => {
-    if (texte.trim() === '') {
-      // TODO 1 : mettre le focus dans le champ
-      return
-    }
-    setResultat(`Recherche de « ${texte} »`)
-  }
-
-  const combien = () => {
-    // TODO 2 : afficher le nombre de frappes dans la console
+  const mesurer = () => {
+    // TODO : lire la largeur de la carte et la ranger dans largeur
   }
 
   return (
-    <div className="carte">
-      <label>
-        Formation <input value={texte} onChange={(e) => setTexte(e.target.value)} />
-      </label>
-      <button onClick={rechercher}>Rechercher</button>
-      <button onClick={combien}>Combien de frappes ?</button>
-      <p>{resultat}</p>
-    </div>
+    <>
+      <button onClick={mesurer}>Mesurer</button>
+      <div
+        style={{ width: '60%', padding: '1.5rem', marginTop: '1rem', borderRadius: 12, background: '#1d4ed8', color: 'white' }}
+      >
+        <p style={{ fontSize: '2rem', margin: 0 }}>{largeur === null ? '? px' : `${largeur} px`}</p>
+        {largeur !== null && largeur < 400 && <p style={{ margin: 0, fontWeight: 'bold' }}>Format mobile</p>}
+      </div>
+    </>
   )
 }
