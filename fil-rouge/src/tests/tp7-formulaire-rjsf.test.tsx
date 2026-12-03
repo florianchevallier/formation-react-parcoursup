@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { API_URL } from '../api/config'
+import { API_URL } from '../../../mock-api/handlers'
 import { HtmlSain } from '../components/HtmlSain'
 import { server } from '../test/setup'
 import { rendreApp } from '../test/utils'
