@@ -1,7 +1,6 @@
 import { StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
-import { ApiProvider } from './api/ApiContext'
 import './index.css'
 import { router } from './router'
 
@@ -16,10 +15,8 @@ await demarrerApiSimulee()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ApiProvider>
-      <Suspense fallback={<p>Chargement…</p>}>
-        <RouterProvider router={router} />
-      </Suspense>
-    </ApiProvider>
+    <Suspense fallback={<p>Chargement…</p>}>
+      <RouterProvider router={router} />
+    </Suspense>
   </StrictMode>,
 )

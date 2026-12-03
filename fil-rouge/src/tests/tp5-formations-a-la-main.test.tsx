@@ -8,7 +8,7 @@ import { server } from '../test/setup'
 
 const URL_FORMATIONS = '/kinto/v1/buckets/catalogue/collections/formations/records'
 
-// La page seule, SANS <ApiProvider> : useFormations() lèverait une erreur, votre fetch n'en a pas besoin.
+// La page seule, sans aucun contexte autour (useFormations(), lui, exigeait un provider).
 function rendrePage() {
   const router = createMemoryRouter([{ path: '/formations', element: <FormationsPage /> }], {
     initialEntries: ['/formations'],
