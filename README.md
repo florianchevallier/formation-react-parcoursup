@@ -31,7 +31,7 @@ Keycloak (J3) : `cd keycloak && docker compose up`, puis utilisateurs `lecteur` 
 
 ## Les TP
 
-Chaque TP a deux branches : `tp-N-debut` (à compléter, voir `fil-rouge/ENONCE.md`) et `tp-N-corrige`.
+Chaque TP a deux branches : `tp-N-debut` (à compléter, voir `fil-rouge/ENONCE.md`) et `tp-N-corrige` (le TP5 a aussi `tp-5-milieu` : les deux pages faites à la main, point de départ du bonus).
 
 ```bash
 git switch tp-1-debut
@@ -46,7 +46,7 @@ npm test -w fil-rouge -- tp1-liste   # rouge au départ, vert à la fin
 | 3 | J2 | Routage React Router 8 (layout, paramètres, lazy, 404) |
 | 4 | J2 | Hook personnalisé et contexte |
 | 4b | J2 | Pour ceux qui finissent vite : les filtres dans l'URL (`useSearchParams`) |
-| 5 | J3 | FetchWrapper typé avec Bearer |
+| 5 | J3 | Appels API : un fetch à la main, puis requete() + useApi() |
 | 6 | J3 | Routes protégées par rôle Keycloak |
 | 7 | J3 | Formulaire RJSF chargé depuis l'API |
 | 8 | J3 | Bonus : widget react-select |
