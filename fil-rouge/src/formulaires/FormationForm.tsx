@@ -3,15 +3,15 @@ import type { RJSFSchema, UiSchema } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8'
 import type { Formation } from '../types'
 
-// TODO TP7 (voir ENONCE.md) :
+// TODO TP7 palier 2 (voir ENONCE.md) :
 // 1. Messages de validation en français : un validateur customizeValidator({}, localizeFr)
 //    (localizeFr vient de 'ajv-i18n/localize/fr'), créé une seule fois, HORS du composant.
-// 2. Libellés de RJSF en français : prop translateString, au moins « Errors » → « Erreurs »
-//    (TranslatableString.ErrorsLabel ; pour le reste, englishStringTranslator).
-// 3. Bouton « Enregistrer » : 'ui:submitButtonOptions': { submitText: 'Enregistrer' } dans le uiSchema.
-// 4. noHtml5Validate (sinon le navigateur bloque l'envoi avant RJSF) et showErrorList="top".
+// 2. Bouton « Enregistrer » : une COPIE complétée du uiSchema reçu (une prop ne se modifie pas) :
+//    { ...uiSchema, 'ui:submitButtonOptions': { submitText: 'Enregistrer' } }
+// 3. noHtml5Validate (sinon le navigateur vérifie avant RJSF, avec ses propres bulles).
 // Bonus 1 : customValidate : une formation « publiee » doit avoir une description
 //           (message : « Une formation publiée doit avoir une description. »).
+// Pour aller plus loin (sans test) : translateString (« Errors » → « Erreurs ») et showErrorList="top".
 
 interface Props {
   schema: RJSFSchema
