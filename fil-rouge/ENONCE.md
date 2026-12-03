@@ -8,7 +8,7 @@
 
 ## 1. Lancez l'application et les tests
 
-Keycloak doit tourner (vu au TP6) : dans un terminal, `cd keycloak && docker compose up`.
+Keycloak doit tourner (vu au TP6) : dans un terminal, `cd keycloak`, puis `docker compose up`.
 
 ```bash
 git stash                                             # met votre TP6 de côté
