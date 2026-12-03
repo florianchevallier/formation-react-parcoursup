@@ -5,6 +5,7 @@
 #                 Les autres fichiers de fil-rouge/src sont retirés. Le reste du dépôt est gardé tel quel.
 #   debut/        fichiers dont le contenu au début du TP diffère de l'appli finale (arborescence depuis la racine du dépôt).
 #   corrige/      idem pour le corrigé du TP.
+#   milieu/       facultatif : une étape entre les deux (branche tp-N-milieu).
 #   ENONCE.md, *.png : copiés dans fil-rouge/.
 # Usage : outils/generer-branches.sh [N …]          (défaut : les 8 TP et les bonus 2b, 4b)
 #         PREFIXE=essai- outils/generer-branches.sh 3   → branches essai-tp-3-debut / essai-tp-3-corrige
@@ -32,6 +33,8 @@ construire() { # n, variante (debut | corrige), message du commit
 
 for n in $TPS; do
   construire "$n" debut "TP$n · point de départ"
+  # Étape intermédiaire facultative (TP5 : les fetch écrits à la main, avant de les factoriser)
+  if git cat-file -e "$SOURCE:.tp/tp$n/milieu" 2>/dev/null; then construire "$n" milieu "TP$n · étape du milieu"; fi
   construire "$n" corrige "TP$n · corrigé"
 done
 git checkout -q "$SOURCE"

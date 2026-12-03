@@ -7,7 +7,7 @@ SOURCE=$(git rev-parse --abbrev-ref HEAD)
 PREFIXE=${PREFIXE:-}
 TPS=${*:-1 2 2b 3 4 4b 5 6 7 8}
 for n in $TPS; do
-  for b in "${PREFIXE}tp-$n-debut" "${PREFIXE}tp-$n-corrige"; do
+  for b in "${PREFIXE}tp-$n-debut" $(git rev-parse -q --verify "${PREFIXE}tp-$n-milieu" >/dev/null && echo "${PREFIXE}tp-$n-milieu") "${PREFIXE}tp-$n-corrige"; do
     git checkout -q "$b"
     (cd fil-rouge && npx tsc -b >/dev/null && npx eslint src --max-warnings 0 >/dev/null) && compile=ok || compile=KO
     echecs=$(cd fil-rouge && npx vitest run --reporter=json 2>/dev/null | node -e '

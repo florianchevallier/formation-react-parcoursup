@@ -22,8 +22,7 @@ describe('TP4 · useFormations / useFormation et ApiContext', () => {
   it('affiche une erreur si l’API répond 500', async () => {
     server.use(http.get(`${API_URL}/formations/records`, () => HttpResponse.json({ message: 'Kinto en panne' }, { status: 500 })))
     rendreApp('/formations')
-    // Au TP5, la page écrite à la main affiche le statut (« HTTP 500 ») ; useFormations, le message de l'API
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Kinto en panne|HTTP 500/)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Kinto en panne')
   })
 
   it('charge le détail depuis l’API', async () => {

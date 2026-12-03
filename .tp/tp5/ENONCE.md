@@ -16,7 +16,7 @@ Ouvrez http://localhost:5173/formations : la liste s'affiche, chargée par `useF
 
 ## 2. Où vous travaillez
 
-Un seul fichier : `fil-rouge/src/pages/FormationsPage.tsx`.
+Deux fichiers, l'un après l'autre : `fil-rouge/src/pages/FormationsPage.tsx`, puis `fil-rouge/src/pages/FormationDetailPage.tsx`.
 
 L'adresse de l'API (même forme que Kinto) :
 
@@ -53,10 +53,12 @@ Kinto range la liste dans un champ `data` : `{ "data": [ … ] }`.
 
 2. Le rendu affiche un des trois états : l'erreur (`<p role="alert">Erreur : {erreur.message}</p>`), sinon « Chargement… », sinon `<ListeFiltrable formations={formations} />`. L'erreur d'abord : en cas d'erreur, vous n'avez pas de formations non plus.
 3. Testez `reponse.ok` : ajoutez `/zzz` au bout de l'adresse du `fetch`. L'écran doit afficher « Erreur : HTTP 404 ». Puis remettez l'adresse.
+4. **Le même dans `FormationDetailPage.tsx`** : remplacez `useFormation(id)` par le même trio. L'adresse : `` `${URL_FORMATIONS}/${id}` ``, avec `[id]` dans les dépendances de l'effet (une autre formation, un autre appel). Plus aucune page n'utilise `useFormations` ni `useFormation`.
 
 ## 4. Fini quand
 
 - http://localhost:5173/formations affiche la liste, comme hier ;
+- la page d'une formation (cliquez sur BUT Informatique) s'affiche, avec son propre `fetch` ;
 - avec `/zzz` au bout de l'adresse du `fetch`, l'écran affiche « Erreur : HTTP 404 », et pas « Chargement… » pour toujours ;
 - facultatif, les deux tests du TP5 sont verts : `npm test -w fil-rouge -- tp5`.
 
@@ -66,5 +68,8 @@ Pièges fréquents : `setFormations(corps)` au lieu de `corps.data` (« formatio
 
 ## Bonus (si vous avez fini)
 
-1. **Un bouton « + 1 place »** sur BUT Informatique (`f3`), au-dessus de la liste : un `PATCH` sur `${URL_FORMATIONS}/f3`, avec l'en-tête `'Content-Type': 'application/json'` et le corps `JSON.stringify({ data: { places: 121 } })`. L'appel part du clic, pas d'un effet. Sans jeton, la fausse API répond 401 : affichez « Erreur : HTTP 401 ».
-2. **Le jeton** : ajoutez l'en-tête `Authorization: 'Bearer essai'`. Le PATCH passe : l'onglet Réseau montre 200, et la réponse contient 121 places. La liste ne bouge pas toute seule (et un F5 remet la fausse API à zéro) : mettez à jour le state avec la formation renvoyée, `corps.data`.
+1. **Factoriser** : les deux pages répètent le même `fetch`. Rangez-le une fois :
+   - `api/fetchWrapper.ts` : une fonction `requete<T>(chemin, init, jeton?)` qui fait le `fetch` (adresse de base, en-tête `Content-Type`, `Authorization: Bearer` s'il y a un jeton), lève une `Error` si `!reponse.ok` (le `message` du corps, sinon `HTTP <statut>`), et renvoie `corps.data` ;
+   - `api/useApi.ts` : un hook qui renvoie `{ get, patch }`, deux petites fonctions qui appellent `requete` (dans un `useMemo`, pour que l'objet ne change pas à chaque rendu) ;
+   - dans les pages : `const api = useApi()`, puis `api.get<Formation[]>('/formations/records').then(setFormations).catch(setErreur)`, avec `[api]` en dépendances.
+2. **Un bouton « + 1 place »** sur BUT Informatique (`f3`) : un `PATCH` au clic, corps `{ data: { places: 121 } }`. Sans jeton, la fausse API répond 401 « Jeton manquant ». Avec l'en-tête `Authorization: 'Bearer essai'`, elle répond 200 et renvoie la formation à 121 places : mettez-la dans le state.

@@ -1,18 +1,11 @@
 # Fichiers de fil-rouge/ présents au TP5 (début et corrigé)
-# Contrat TP4-TP5 : routeur (= corrigé TP3), MSW + ApiProvider sans Keycloak (pas de jeton), données via useApi + useChargement.
-# TP5 (03/12) : FormationsPage charge la liste avec son propre fetch ; le test tp5 vient de debut/ et corrige/.
+# TP5 (03/12), trois états : debut = la couche du TP4 (api/, useFormations, useChargement), fournie par debut/ ;
+# milieu = chaque page fait son fetch à la main ; corrige = ces fetch factorisés dans api/fetchWrapper.ts (requete) et api/useApi.ts.
 src/App.tsx
-src/api/ApiContext.tsx
-src/api/config.ts
-src/api/fetchWrapper.ts
-src/api/formations.ts
 src/components/EnTete.tsx
 src/components/ListeFiltrable.tsx
 src/components/TableFormations.tsx
 src/components/filtrer.ts
-src/hooks/formations.ts
-src/hooks/useChargement.ts
-src/tests/useChargement.test.ts
 src/hooks/useEnLigne.ts
 src/index.css
 src/main.tsx
@@ -32,6 +25,4 @@ src/tests/tp3-bonus.test.tsx
 src/tests/tp3-routage.test.tsx
 src/tests/tp4-bonus.test.tsx
 src/tests/tp4-hook-contexte.test.tsx
-src/tests/fetchWrapper-options.test.ts
-src/tests/fetchWrapper.test.ts
 src/types.ts

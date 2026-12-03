@@ -1,56 +1,49 @@
-import { useState, useTransition } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { useApi } from '../api/ApiContext'
+import { useApi } from '../api/useApi'
 import { FormationForm } from '../formulaires/FormationForm'
-import { useChargement } from '../hooks/useChargement'
-import type { Formation } from '../types'
+import type { Formation, SchemaFormulaire } from '../types'
 
 export default function FormationEditionPage() {
-  const { id = '' } = useParams()
+  const { id } = useParams()
   const api = useApi()
   const navigate = useNavigate()
-  const [enCours, demarrerTransition] = useTransition()
+  const [formation, setFormation] = useState<Formation>()
+  const [formulaire, setFormulaire] = useState<SchemaFormulaire>()
   const [erreur, setErreur] = useState<string>()
 
-  // Le formulaire est décrit par le schéma stocké dans l'API (Kinto chez vous) : on charge les deux en parallèle.
-  const etat = useChargement(`edition/${id}`, (signal) =>
-    Promise.all([api.lireFormation(id, signal), api.lireSchema('formation', signal)]),
-  )
+  // Palier 1 : deux données, deux effets, deux states
+  useEffect(() => {
+    api.get<Formation>(`/formations/records/${id}`).then(setFormation)
+  }, [api, id])
 
-  function revenirAuDetail() {
-    navigate('..', { relative: 'path' })
+  useEffect(() => {
+    api.get<SchemaFormulaire>('/schemas/records/formation').then(setFormulaire)
+  }, [api])
+
+  // Paliers 3 et 4 : le PATCH part du clic (useApi y met le jeton) ; un refus affiche le message et on reste sur la page
+  async function enregistrer(modifiee: Formation) {
+    try {
+      await api.patch(`/formations/records/${id}`, modifiee)
+      navigate('..', { relative: 'path' })
+    } catch (e) {
+      setErreur((e as Error).message)
+    }
   }
 
-  // La transition passe enCours à true pendant l'envoi : le formulaire est désactivé, pas de double envoi
-  function enregistrer(modifiee: Formation) {
-    demarrerTransition(async () => {
-      try {
-        await api.modifierFormation(id, modifiee)
-        revenirAuDetail()
-      } catch (e) {
-        setErreur(e instanceof Error ? e.message : String(e))
-      }
-    })
-  }
-
-  if (etat.statut === 'chargement') return <p>Chargement…</p>
-  if (etat.statut === 'erreur') return <p role="alert">Erreur : {etat.erreur.message}</p>
-
-  const [formation, { schema, uiSchema }] = etat.donnees
+  if (!formation || !formulaire) return <p>Chargement…</p>
   return (
     <section>
       <h1>Modifier « {formation.intitule} »</h1>
       {erreur && <p role="alert">Enregistrement impossible : {erreur}</p>}
-      {enCours && <p>Enregistrement…</p>}
       <FormationForm
-        schema={schema}
-        uiSchema={uiSchema}
+        schema={formulaire.schema}
+        uiSchema={formulaire.uiSchema}
         formData={formation}
-        disabled={enCours}
         onSubmit={enregistrer}
       />
       {/* Bonus 2 : revenir au détail sans rien envoyer */}
-      <button type="button" disabled={enCours} onClick={revenirAuDetail}>
+      <button type="button" onClick={() => navigate('..', { relative: 'path' })}>
         Annuler
       </button>
     </section>
