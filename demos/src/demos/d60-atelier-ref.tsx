@@ -15,7 +15,7 @@ export default function AtelierRef() {
   const [largeur, setLargeur] = useState<number | null>(null)
 
   const mesurer = () => {
-    // TODO : lire la largeur de la carte et la ranger dans largeur
+    setLargeur(null) // TODO : remplacer null par la largeur de la carte
   }
 
   return (
