@@ -1,22 +1,16 @@
 import { useEffect, useState } from 'react'
+import { useApi } from '../api/useApi'
 import { ListeFiltrable } from '../components/ListeFiltrable'
 import type { Formation } from '../types'
 
-const URL_FORMATIONS = '/kinto/v1/buckets/catalogue/collections/formations/records'
-
 export default function FormationsPage() {
+  const api = useApi()
   const [formations, setFormations] = useState<Formation[]>()
   const [erreur, setErreur] = useState<Error>()
 
   useEffect(() => {
-    fetch(URL_FORMATIONS)
-      .then((reponse) => {
-        if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`)
-        return reponse.json()
-      })
-      .then((corps) => setFormations(corps.data))
-      .catch((e: Error) => setErreur(e))
-  }, [])
+    api.get<Formation[]>('/formations/records').then(setFormations).catch(setErreur)
+  }, [api])
 
   return (
     <section>
