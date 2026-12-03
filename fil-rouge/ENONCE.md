@@ -35,9 +35,8 @@ Ce qui est **déjà branché** (à lire, pas à écrire) :
 ```
 main.tsx                       <AuthProvider> (react-oidc-context) englobe toute l'appli,
                                avec la configuration de auth/oidcConfig.ts
-api/ApiContext.tsx             le jeton de la session part dans chaque appel à l'API
-                               (en-tête Authorization: Bearer …, posé par le FetchWrapper
-                               du fil rouge, api/fetchWrapper.ts)
+api/useApi.ts                  le jeton de la session (useAuth().user?.access_token)
+                               part dans chaque appel à l'API : en-tête Authorization: Bearer …
 router.tsx                     la route …/edition passe par
                                <ProtectedRoute permissionAction="formation:modifier">
 pages/FormationEditionPage.tsx page provisoire : le vrai formulaire arrive au TP7
