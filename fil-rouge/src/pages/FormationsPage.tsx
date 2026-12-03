@@ -2,7 +2,7 @@ import { ListeFiltrable } from '../components/ListeFiltrable'
 import { useFormations } from '../hooks/formations'
 
 export default function FormationsPage() {
-  const etat = useFormations()
+  const etat = useFormations() // TODO TP5 : à remplacer par votre fetch (deux useState, un useEffect ; voir ENONCE.md)
 
   return (
     <section>
