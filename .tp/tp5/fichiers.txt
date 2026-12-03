@@ -1,5 +1,6 @@
 # Fichiers de fil-rouge/ présents au TP5 (début et corrigé)
 # Contrat TP4-TP5 : routeur (= corrigé TP3), MSW + ApiProvider sans Keycloak (pas de jeton), données via useApi + useChargement.
+# TP5 (03/12) : FormationsPage charge la liste avec son propre fetch ; le test tp5 vient de debut/ et corrige/.
 src/App.tsx
 src/api/ApiContext.tsx
 src/api/config.ts
@@ -31,6 +32,6 @@ src/tests/tp3-bonus.test.tsx
 src/tests/tp3-routage.test.tsx
 src/tests/tp4-bonus.test.tsx
 src/tests/tp4-hook-contexte.test.tsx
-src/tests/tp5-bonus.test.ts
-src/tests/tp5-fetch-wrapper.test.ts
+src/tests/fetchWrapper-options.test.ts
+src/tests/fetchWrapper.test.ts
 src/types.ts

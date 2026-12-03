@@ -36,8 +36,8 @@ src/tests/tp3-bonus.test.tsx
 src/tests/tp3-routage.test.tsx
 src/tests/tp4-bonus.test.tsx
 src/tests/tp4-hook-contexte.test.tsx
-src/tests/tp5-bonus.test.ts
-src/tests/tp5-fetch-wrapper.test.ts
+src/tests/fetchWrapper-options.test.ts
+src/tests/fetchWrapper.test.ts
 src/tests/tp6-bonus.test.tsx
 src/tests/tp6-routes-protegees.test.tsx
 src/tests/tp7-bonus.test.tsx

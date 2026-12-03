@@ -24,7 +24,7 @@ npm run fil-rouge                                       # terminal 1
 npm test -w fil-rouge -- tp6-routes-protegees --watch   # terminal 2
 ```
 
-Ouvrez http://localhost:5173. Gardez ce port : c'est l'adresse de retour déclarée dans Keycloak. Vous retrouvez l'appli du TP5, avec une nouveauté : un lien « Modifier » sur la page d'une formation. Il mène à une page d'édition **ouverte à tout le monde**, et l'en-tête n'a pas encore de bouton de connexion. C'est ce que vous allez corriger.
+Ouvrez http://localhost:5173. Gardez ce port : c'est l'adresse de retour déclarée dans Keycloak. Vous retrouvez l'appli d'hier (la liste, le détail), avec une nouveauté : un lien « Modifier » sur la page d'une formation. Il mène à une page d'édition **ouverte à tout le monde**, et l'en-tête n'a pas encore de bouton de connexion. C'est ce que vous allez corriger.
 
 Les tests n'ont pas besoin de Keycloak : ils simulent la session (`connecter()` dans `src/test/utils.tsx`). Keycloak ne sert qu'à vérifier en vrai.
 
@@ -36,7 +36,8 @@ Ce qui est **déjà branché** (à lire, pas à écrire) :
 main.tsx                       <AuthProvider> (react-oidc-context) englobe toute l'appli,
                                avec la configuration de auth/oidcConfig.ts
 api/ApiContext.tsx             le jeton de la session part dans chaque appel à l'API
-                               (en-tête Authorization: Bearer …, le FetchWrapper du TP5)
+                               (en-tête Authorization: Bearer …, posé par le FetchWrapper
+                               du fil rouge, api/fetchWrapper.ts)
 router.tsx                     la route …/edition passe par
                                <ProtectedRoute permissionAction="formation:modifier">
 pages/FormationEditionPage.tsx page provisoire : le vrai formulaire arrive au TP7

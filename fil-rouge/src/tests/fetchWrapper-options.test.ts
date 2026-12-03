@@ -5,8 +5,8 @@ import { server } from '../test/setup'
 
 const URL_TEST = 'http://api.test'
 
-describe('TP5 bonus · FetchWrapper', () => {
-  it('bonus 1 : post envoie le corps en JSON', async () => {
+describe('FetchWrapper · options (post, délai, 401 rejoué)', () => {
+  it('post envoie le corps en JSON', async () => {
     let recu: unknown
     server.use(
       http.post(`${URL_TEST}/objets`, async ({ request }) => {
@@ -19,13 +19,13 @@ describe('TP5 bonus · FetchWrapper', () => {
     expect(r.id).toBe('n1')
   })
 
-  it('bonus 2 : abandonne une requête trop lente (TimeoutError)', async () => {
+  it('abandonne une requête trop lente (TimeoutError)', async () => {
     server.use(http.get(`${URL_TEST}/lent`, () => new Promise(() => {})))
     const api = creerFetchWrapper(URL_TEST, () => undefined, { delaiMs: 50 })
     await expect(api.get('/lent')).rejects.toMatchObject({ name: 'TimeoutError' })
   })
 
-  it('bonus 2 : garde le signal de l’appelant en plus du délai', async () => {
+  it('garde le signal de l’appelant en plus du délai', async () => {
     server.use(http.get(`${URL_TEST}/lent`, () => new Promise(() => {})))
     const controleur = new AbortController()
     const promesse = creerFetchWrapper(URL_TEST, () => undefined, { delaiMs: 5000 }).get('/lent', controleur.signal)
@@ -33,7 +33,7 @@ describe('TP5 bonus · FetchWrapper', () => {
     await expect(promesse).rejects.toMatchObject({ name: 'AbortError' })
   })
 
-  it('bonus 3 : sur 401, renouvelle le jeton puis rejoue une seule fois', async () => {
+  it('sur 401, renouvelle le jeton puis rejoue une seule fois', async () => {
     const vus: (string | null)[] = []
     server.use(
       http.get(`${URL_TEST}/moi`, ({ request }) => {
@@ -55,7 +55,7 @@ describe('TP5 bonus · FetchWrapper', () => {
     expect(renouvellements).toBe(1)
   })
 
-  it('bonus 3 : ne boucle pas si le jeton renouvelé est encore refusé', async () => {
+  it('ne boucle pas si le jeton renouvelé est encore refusé', async () => {
     let appels = 0
     server.use(
       http.get(`${URL_TEST}/moi`, () => {
