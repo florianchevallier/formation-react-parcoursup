@@ -24,7 +24,7 @@ npm run fil-rouge                                       # terminal 1
 npm test -w fil-rouge -- tp6-routes-protegees --watch   # terminal 2
 ```
 
-Ouvrez http://localhost:5173. Gardez ce port : c'est l'adresse de retour déclarée dans Keycloak. Vous retrouvez l'appli d'hier (la liste, le détail), avec une nouveauté : un lien « Modifier » sur la page d'une formation. Il mène à une page d'édition **ouverte à tout le monde**, et l'en-tête n'a pas encore de bouton de connexion. C'est ce que vous allez corriger.
+Ouvrez http://localhost:5173. Gardez ce port : c'est l'adresse de retour déclarée dans Keycloak. Vous retrouvez l'appli du TP5 (la liste, le détail), avec une nouveauté : un lien « Modifier » sur la page d'une formation. Il mène à une page d'édition **ouverte à tout le monde**, et l'en-tête n'a pas encore de bouton de connexion. C'est ce que vous allez corriger.
 
 Les tests n'ont pas besoin de Keycloak : ils simulent la session (`connecter()` dans `src/test/utils.tsx`). Keycloak ne sert qu'à vérifier en vrai.
 

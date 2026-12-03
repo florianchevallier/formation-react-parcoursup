@@ -18,7 +18,7 @@
 | Injection de dépendances | Context (`createContext`, `<Ctx value>`, `use(Ctx)`) | résolu par position dans l'arbre |
 | Automate / command handler | `useReducer` | `(état, action) => nouvel état` |
 | Lambda qui capture une variable | closure d'un rendu | attention aux valeurs périmées : `setX((x) => …)` |
-| `RestTemplate` / `WebClient` | `fetch` dans un FetchWrapper | `fetch` ne lève rien sur 404/500 : tester `ok` |
+| `RestTemplate` / `WebClient` | `fetch` rangé dans `requete()` (`api/fetchWrapper.ts`) | `fetch` ne lève rien sur 404/500 : tester `ok` |
 | Spring Security (filtre) | `ProtectedRoute` | le front masque, le back refuse |
 | `@RequestMapping("/{id}")` | `<Route path="formations/:mode/:type/:id">`, `useParams()` | les paramètres sont des `string` |
 | Page d'erreur | `errorElement`, `useRouteError()` | une route enfant peut avoir le sien |
