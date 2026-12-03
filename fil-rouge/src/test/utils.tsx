@@ -5,7 +5,6 @@ import { useAuth, type AuthContextProps } from 'react-oidc-context'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { vi } from 'vitest'
-import { ApiProvider } from '../api/ApiContext'
 import { routes } from '../router'
 
 /** Fabrique un JWT non signé avec les rôles Keycloak voulus (suffisant pour le front). */
@@ -32,11 +31,9 @@ export function rendreApp(url: string, { roles }: { roles?: string[] } = {}) {
   const auth = connecter(roles)
   const router = createMemoryRouter(routes, { initialEntries: [url] })
   const utils = render(
-    <ApiProvider>
-      <Suspense fallback={<p>Chargement…</p>}>
-        <RouterProvider router={router} />
-      </Suspense>
-    </ApiProvider>,
+    <Suspense fallback={<p>Chargement…</p>}>
+      <RouterProvider router={router} />
+    </Suspense>,
   )
   return { ...utils, user: userEvent.setup(), router, auth }
 }

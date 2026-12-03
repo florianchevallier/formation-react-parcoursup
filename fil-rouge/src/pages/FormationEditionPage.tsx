@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from 'react-oidc-context'
 import { useNavigate, useParams } from 'react-router'
+import { useApi } from '../api/useApi'
 import { FormationForm } from '../formulaires/FormationForm'
 import type { Formation, SchemaFormulaire } from '../types'
 
-const URL_FORMATIONS = '/kinto/v1/buckets/catalogue/collections/formations/records'
-const URL_SCHEMA = '/kinto/v1/buckets/catalogue/collections/schemas/records/formation'
-
 export default function FormationEditionPage() {
   const { id } = useParams()
-  const jeton = useAuth().user?.access_token
+  const api = useApi()
   const navigate = useNavigate()
   const [formation, setFormation] = useState<Formation>()
   const [formulaire, setFormulaire] = useState<SchemaFormulaire>()
@@ -17,30 +14,21 @@ export default function FormationEditionPage() {
 
   // Palier 1 : deux données, deux effets, deux states
   useEffect(() => {
-    fetch(`${URL_FORMATIONS}/${id}`)
-      .then((reponse) => reponse.json())
-      .then((corps) => setFormation(corps.data))
-  }, [id])
+    api.get<Formation>(`/formations/records/${id}`).then(setFormation)
+  }, [api, id])
 
   useEffect(() => {
-    fetch(URL_SCHEMA)
-      .then((reponse) => reponse.json())
-      .then((corps) => setFormulaire(corps.data))
-  }, [])
+    api.get<SchemaFormulaire>('/schemas/records/formation').then(setFormulaire)
+  }, [api])
 
-  // Paliers 3 et 4 : le PATCH part du clic, avec le jeton ; un refus affiche le message et on reste sur la page
+  // Paliers 3 et 4 : le PATCH part du clic (useApi y met le jeton) ; un refus affiche le message et on reste sur la page
   async function enregistrer(modifiee: Formation) {
-    const reponse = await fetch(`${URL_FORMATIONS}/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${jeton}` },
-      body: JSON.stringify({ data: modifiee }),
-    })
-    if (!reponse.ok) {
-      const corps = await reponse.json()
-      setErreur(corps.message)
-      return
+    try {
+      await api.patch(`/formations/records/${id}`, modifiee)
+      navigate('..', { relative: 'path' })
+    } catch (e) {
+      setErreur((e as Error).message)
     }
-    navigate('..', { relative: 'path' })
   }
 
   if (!formation || !formulaire) return <p>Chargement…</p>
