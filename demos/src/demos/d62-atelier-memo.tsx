@@ -6,9 +6,11 @@ export const objectif = 'Recalculer un filtre seulement quand ce dont il dépend
 // À FAIRE
 // 1. Console ouverte, cliquez sur « J'aime » : « filtrage » s'affiche à chaque clic. Pourquoi ?
 // 2. Envelopper le calcul de `visibles` dans useMemo, avec les bonnes dépendances.
+// (En dev, chaque log peut apparaître deux fois, le second en grisé : c'est le StrictMode.)
 // Fini quand : « J'aime » n'affiche plus « filtrage », mais taper dans le champ, si.
 
-const FORMATIONS = Array.from({ length: 5000 }, (_, i) => `Formation ${i + 1} · ${['BTS', 'BUT', 'Licence', 'CPGE'][i % 4]}`)
+const TYPES = ['BTS', 'BUT', 'Licence', 'CPGE']
+const FORMATIONS = Array.from({ length: 5000 }, (_, i) => `Formation ${i + 1} · ${TYPES[i % 4]}`)
 
 function filtrer(recherche: string) {
   console.log('filtrage')

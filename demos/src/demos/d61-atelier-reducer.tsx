@@ -4,7 +4,7 @@ export const titre = 'Atelier 2 · useReducer : les places d’une formation'
 export const objectif = 'Ranger toutes les règles de modification dans un reducer.'
 
 // À FAIRE : remplacer les trois setInscrits par un useReducer.
-// 1. Écrire le type Action : 'inscrire' | 'desister' | 'reinitialiser'.
+// 1. Écrire le type Action : { type: 'inscrire' } | { type: 'desister' } | { type: 'reinitialiser' }.
 // 2. Écrire placesReducer(inscrits, action) : jamais moins de 0, jamais plus que CAPACITE.
 // 3. Dans le composant : const [inscrits, dispatch] = useReducer(placesReducer, 0).
 // Fini quand : les boutons marchent comme avant, et le composant n'a plus aucune règle.
