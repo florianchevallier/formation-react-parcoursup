@@ -1,10 +1,18 @@
 import { useSearchParams } from 'react-router'
 import type { Filtres } from '../components/filtrer'
+import type { Mode } from '../types'
+
+// Les valeurs de Mode, cette fois à l'exécution : un type disparaît à la compilation
+const MODES: Mode[] = ['initiale', 'apprentissage']
+
+// valeur is Mode : si la fonction renvoie true, TypeScript sait que valeur est un Mode
+function estMode(valeur: string | null): valeur is Mode {
+  return MODES.includes(valeur as Mode)
+}
 
 // Seules valeurs de mode acceptées dans l'URL : n'importe qui peut taper ?mode=nimportequoi
 function lireMode(valeur: string | null): Filtres['mode'] {
-  if (valeur === 'initiale' || valeur === 'apprentissage') return valeur
-  return 'tous'
+  return estMode(valeur) ? valeur : 'tous'
 }
 
 /**
