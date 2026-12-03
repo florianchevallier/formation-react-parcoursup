@@ -7,7 +7,7 @@ const MODES: Mode[] = ['initiale', 'apprentissage']
 
 // valeur is Mode : si la fonction renvoie true, TypeScript sait que valeur est un Mode
 function estMode(valeur: string | null): valeur is Mode {
-  return MODES.includes(valeur as Mode)
+  return MODES.some((mode) => mode === valeur)
 }
 
 // Seules valeurs de mode acceptées dans l'URL : n'importe qui peut taper ?mode=nimportequoi
