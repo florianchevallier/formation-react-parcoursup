@@ -18,7 +18,7 @@ export function connecter(roles?: string[]) {
   const auth = {
     isLoading: false,
     isAuthenticated: roles !== undefined,
-    user: roles ? { access_token: jetonFactice(roles), profile: { preferred_username: 'camille' } } : null,
+    user: roles ? { access_token: jetonFactice(roles), profile: { preferred_username: 'camille', given_name: 'Camille' } } : null,
     signinRedirect: vi.fn(() => Promise.resolve()),
     signoutRedirect: vi.fn(() => Promise.resolve()),
   }
