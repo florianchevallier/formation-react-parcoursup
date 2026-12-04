@@ -91,7 +91,7 @@ Puis les tests (terminal 2) : les 9 tests de `tp6-routes-protegees` doivent êtr
 
 ## Bonus (si vous avez fini)
 
-Tests : `npm test -w fil-rouge -- tp6-bonus`
+Tests : `npm test -w fil-rouge -- tp6-bonus`. Corrigé des bonus : branche `tp-6-corrige-bonus` (`tp-6-corrige` s'arrête au TP).
 
 1. **Rôles d'un client** : `rolesClientDuJeton(jeton, client)` lit `resource_access.<client>.roles` (des rôles déclarés sur un client Keycloak, pas sur le realm). Sortez le décodage dans une fonction commune à `rolesDuJeton` et `rolesClientDuJeton`.
 2. **`<SiPermission action sinon>`** (dans `auth/ProtectedRoute.tsx`) : affiche ses enfants seulement si l'utilisateur a la permission, sinon `sinon` (ou rien). C'est la version « bouton » de `ProtectedRoute`. Essayez-le ensuite sur le lien « Modifier » de `pages/FormationDetailPage.tsx`.
