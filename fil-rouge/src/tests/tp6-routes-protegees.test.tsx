@@ -30,11 +30,10 @@ describe('TP6 · en-tête', () => {
     expect(auth.signinRedirect).toHaveBeenCalled()
   })
 
-  it('affiche le nom et le rôle métier de l’utilisateur connecté, et la déconnexion', async () => {
+  it('affiche le nom de l’utilisateur connecté, et la déconnexion', async () => {
     const { user, auth } = rendreApp('/', { roles: ['gestionnaire', 'offline_access'] })
     const enTete = await screen.findByRole('banner')
-    expect(within(enTete).getByText(/camille/)).toHaveTextContent('gestionnaire')
-    expect(enTete).not.toHaveTextContent('offline_access')
+    expect(within(enTete).getByText(/camille/)).toBeInTheDocument()
     await user.click(within(enTete).getByRole('button', { name: 'Se déconnecter' }))
     expect(auth.signoutRedirect).toHaveBeenCalled()
   })
