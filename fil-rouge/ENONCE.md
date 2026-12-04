@@ -67,7 +67,7 @@ Le jeton d'accès est un JWT : trois blocs en base64url séparés par des points
    - `aLaPermission(roles, action)` : vrai si l'un des rôles donne droit à l'action, **en passant par la table** (pas de `roles.includes('gestionnaire')`).
 2. **`components/EnTete.tsx`**, avec `const auth = useAuth()` (de `react-oidc-context`) et `const { roles } = usePermissions()` :
    - personne de connecté (`auth.isAuthenticated` faux) : un bouton « Se connecter » qui appelle `auth.signinRedirect()` ;
-   - connecté : le nom (`auth.user?.profile.preferred_username`) suivi des rôles métier entre parenthèses, par exemple « gestionnaire (gestionnaire) ». Le jeton contient aussi des rôles techniques de Keycloak (`offline_access`…) : ne gardez que `lecteur` et `gestionnaire` (`filter`) ;
+   - connecté : le nom (`auth.user?.profile.preferred_username`). Facultatif, sans test : ses rôles entre parenthèses (`usePermissions().roles`), par exemple « gestionnaire (gestionnaire) », pour vérifier d'un coup d'œil que votre étape 1 marche ;
    - à côté, un bouton « Se déconnecter » qui appelle `auth.signoutRedirect()`.
 3. **`auth/ProtectedRoute.tsx`**, avec `useAuth()`, `useLocation()` (de `react-router`) et `usePermissions()` :
    - `auth.isLoading` vrai : la session est en cours de lecture, affichez un message d'attente ;
@@ -79,7 +79,7 @@ Le jeton d'accès est un JWT : trois blocs en base64url séparés par des points
 
 À l'écran, Keycloak lancé :
 
-- connectez-vous avec `lecteur` / `lecteur` : l'en-tête affiche « lecteur (lecteur) », le lien « Modifier » a disparu de la page d'une formation, et http://localhost:5173/formations/initiale/but/f3/edition affiche « Accès refusé » ;
+- connectez-vous avec `lecteur` / `lecteur` : l'en-tête affiche « lecteur » (et « (lecteur) » si vous avez affiché les rôles), le lien « Modifier » a disparu de la page d'une formation, et http://localhost:5173/formations/initiale/but/f3/edition affiche « Accès refusé » ;
 - déconnectez-vous, puis connectez-vous avec `gestionnaire` / `gestionnaire` : « Modifier » réapparaît et mène à la page d'édition ;
 - déconnecté, ouvrez directement l'adresse d'édition : « Connexion requise ». Après la connexion, vous revenez sur cette même page.
 
