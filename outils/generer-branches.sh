@@ -7,6 +7,7 @@
 #   corrige/      idem pour le corrigé du TP.
 #   milieu/       facultatif : une étape entre les deux (branche tp-N-milieu).
 #   sans-bonus/   facultatif : posé par-dessus corrige/ pour tp-N-corrige (le TP seul) ; corrige/ seul donne alors tp-N-corrige-bonus.
+#   sans-bonus.retirer  facultatif : fichiers retirés de tp-N-corrige (les tests des bonus, pour que tout y soit vert).
 #   ENONCE.md, *.png : copiés dans fil-rouge/.
 # Usage : outils/generer-branches.sh [N …]          (défaut : les 8 TP et les bonus 2b, 4b)
 #         PREFIXE=essai- outils/generer-branches.sh 3   → branches essai-tp-3-debut / essai-tp-3-corrige
@@ -25,6 +26,8 @@ construire() { # n, nom de la branche (debut | milieu | corrige | corrige-bonus)
   garder=$(grep -v -e '^#' -e '^[[:space:]]*$' "$dossier/fichiers.txt" | sed 's#^#fil-rouge/#')
   { git ls-files fil-rouge/src | grep -vxF -f <(printf '%s\n' "$garder") || true; } | xargs -r git rm -q --
   for couche in "$@"; do if [ -d "$dossier/$couche" ]; then cp -R "$dossier/$couche/." .; fi; done
+  # couche.retirer : fichiers (chemins depuis la racine) que cette variante retire, par exemple les tests des bonus
+  for couche in "$@"; do if [ -f "$dossier/$couche.retirer" ]; then grep -v -e '^#' -e '^[[:space:]]*$' "$dossier/$couche.retirer" | xargs -r git rm -q --; fi; done
   cp "$dossier/ENONCE.md" fil-rouge/ENONCE.md
   find "$dossier" -maxdepth 1 -name '*.png' -exec cp {} fil-rouge/ \;
   git rm -rq .tp outils
