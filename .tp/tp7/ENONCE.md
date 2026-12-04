@@ -72,7 +72,7 @@ Les 3 autres tests du fichier (le HTML de la description) sont ceux du bonus 0.
 
 ## Bonus (si vous avez fini)
 
-Tests : `npm test -w fil-rouge -- tp7-bonus` (bonus 1 et 2) ; le bonus 0 fait passer les 3 tests du HTML de `tp7-formulaire-rjsf`.
+Tests : `npm test -w fil-rouge -- tp7-bonus` (bonus 1 et 2) ; le bonus 0 fait passer les 3 tests du HTML de `tp7-formulaire-rjsf`. Corrigé des bonus : branche `tp-7-corrige-bonus` (`tp-7-corrige` s'arrête au TP).
 
 0. **Du HTML sans danger** : sous les mots-clés de BUT Informatique, la description s'affiche **avec ses balises** (`<p>Trois parcours dès la 2<sup>e</sup> année.</p>`).
    - `components/HtmlSain.tsx` : insérez le HTML avec `dangerouslySetInnerHTML={{ __html: … }}`. Essayez d'abord **sans** assainir et ouvrez « BTS Comptabilité et gestion » (f2) une fois l'étape suivante faite : une alerte s'ouvre, c'est la faille XSS. Puis assainissez : `DOMPurify.sanitize(html)` (`import DOMPurify from 'dompurify'`). L'alerte disparaît, la mise en forme reste ;
