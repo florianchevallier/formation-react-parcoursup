@@ -1,5 +1,5 @@
-import { useState, type ChangeEvent } from 'react'
-import type { Formation } from '../types'
+import { useState } from 'react'
+import { estMode, LIBELLES_MODE, type Formation } from '../types'
 import { filtrerFormations, type Filtres } from './filtrer'
 import { TableFormations } from './TableFormations'
 
@@ -16,15 +16,9 @@ export function ListeFiltrable({ formations }: { formations: Formation[] }) {
   let compteur = visibles.length + ' formation'
   if (visibles.length > 1) compteur += 's'
 
-  // Chaque changement donne un NOUVEL objet à setFiltres : copie de filtres, un seul champ change
-  function changerTexte(e: ChangeEvent<HTMLInputElement>) {
-    setFiltres({ ...filtres, texte: e.target.value })
-  }
-  function changerMode(e: ChangeEvent<HTMLSelectElement>) {
-    setFiltres({ ...filtres, mode: e.target.value as Filtres['mode'] })
-  }
-  function changerPubliees(e: ChangeEvent<HTMLInputElement>) {
-    setFiltres({ ...filtres, publieesSeulement: e.target.checked })
+  // Un seul changement possible : un champ de filtres prend une nouvelle valeur
+  function changer<K extends keyof Filtres>(champ: K, valeur: Filtres[K]) {
+    setFiltres({ ...filtres, [champ]: valeur })
   }
 
   return (
@@ -32,18 +26,29 @@ export function ListeFiltrable({ formations }: { formations: Formation[] }) {
       <div className="filtres">
         <label>
           Rechercher
-          <input type="search" value={filtres.texte} onChange={changerTexte} />
+          <input type="search" value={filtres.texte} onChange={(e) => changer('texte', e.target.value)} />
         </label>
         <label>
           Mode
-          <select value={filtres.mode} onChange={changerMode}>
+          <select
+            value={filtres.mode}
+            onChange={(e) => changer('mode', estMode(e.target.value) ? e.target.value : 'tous')}
+          >
             <option value="tous">Tous</option>
-            <option value="initiale">Formation initiale</option>
-            <option value="apprentissage">Apprentissage</option>
+            {Object.entries(LIBELLES_MODE).map(([mode, libelle]) => (
+              <option key={mode} value={mode}>
+                {libelle}
+              </option>
+            ))}
           </select>
         </label>
         <label>
-          <input type="checkbox" checked={filtres.publieesSeulement === true} onChange={changerPubliees} /> Publiées seulement
+          <input
+            type="checkbox"
+            checked={filtres.publieesSeulement === true}
+            onChange={(e) => changer('publieesSeulement', e.target.checked)}
+          />{' '}
+          Publiées seulement
         </label>
         <button type="button" onClick={() => setFiltres(AUCUN_FILTRE)} disabled={!filtreActif}>
           Réinitialiser

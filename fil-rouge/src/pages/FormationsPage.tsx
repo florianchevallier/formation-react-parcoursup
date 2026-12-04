@@ -1,15 +1,15 @@
+import { useState } from 'react'
 import { ListeFiltrable } from '../components/ListeFiltrable'
-import { useFormations } from '../hooks/formations'
+import type { Formation } from '../types'
 
 export default function FormationsPage() {
-  const etat = useFormations() // TODO TP5 : à remplacer par votre fetch (deux useState, un useEffect ; voir ENONCE.md)
+  const [formations] = useState<Formation[]>() // TODO TP5 : charger les formations avec fetch (un useEffect ; voir ENONCE.md)
 
   return (
     <section>
       <h1>Formations</h1>
-      {etat.statut === 'chargement' && <p>Chargement…</p>}
-      {etat.statut === 'erreur' && <p role="alert">Erreur : {etat.erreur.message}</p>}
-      {etat.statut === 'succes' && <ListeFiltrable formations={etat.donnees} />}
+      {!formations && <p>Chargement…</p>}
+      {formations && <ListeFiltrable formations={formations} />}
     </section>
   )
 }
