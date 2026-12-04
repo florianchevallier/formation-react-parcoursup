@@ -7,31 +7,22 @@ const permissionsParRole: Record<string, PermissionAction[]> = {
   gestionnaire: ['formation:lire', 'formation:modifier'],
 }
 
-interface ChargeJwt {
-  realm_access?: { roles?: string[] }
-  resource_access?: Record<string, { roles?: string[] }>
-}
-
-// Décode la partie centrale du JWT (base64url → JSON). Lecture seule : la signature est vérifiée par le back.
-function lireCharge(jeton: string | undefined): ChargeJwt {
-  if (!jeton) return {}
+/** Lit les rôles Keycloak (realm_access.roles) dans le jeton d'accès. Lecture seule : la signature est vérifiée par le back. */
+export function rolesDuJeton(jeton: string | undefined): string[] {
+  if (!jeton) return []
   try {
     const base64 = jeton.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const octets = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-    return JSON.parse(new TextDecoder().decode(octets)) as ChargeJwt
+    return JSON.parse(atob(base64)).realm_access?.roles ?? []
   } catch {
-    return {}
+    return []
   }
 }
 
-/** Lit les rôles Keycloak (realm_access.roles) dans le jeton d'accès. */
-export function rolesDuJeton(jeton: string | undefined): string[] {
-  return lireCharge(jeton).realm_access?.roles ?? []
-}
-
-/** Bonus 1 : rôles propres à un client Keycloak (resource_access.<client>.roles). */
+/** TODO TP6 bonus 1 : resource_access.<client>.roles ; [] si absent ou illisible. */
 export function rolesClientDuJeton(jeton: string | undefined, client: string): string[] {
-  return lireCharge(jeton).resource_access?.[client]?.roles ?? []
+  void jeton
+  void client
+  return []
 }
 
 export function aLaPermission(roles: string[], action: PermissionAction): boolean {
@@ -39,6 +30,7 @@ export function aLaPermission(roles: string[], action: PermissionAction): boolea
   return roles.some((role) => permissionsParRole[role]?.includes(action))
 }
 
+// Déjà écrit : les composants demandent « l'utilisateur peut-il modifier ? », sans connaître les rôles.
 export function usePermissions() {
   const roles = rolesDuJeton(useAuth().user?.access_token)
 

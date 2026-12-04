@@ -31,7 +31,7 @@ Keycloak (J3) : `cd keycloak && docker compose up`, puis utilisateurs `lecteur` 
 
 ## Les TP
 
-Chaque TP a deux branches : `tp-N-debut` (à compléter, voir `fil-rouge/ENONCE.md`) et `tp-N-corrige` (le TP5 a aussi `tp-5-milieu` : les deux pages faites à la main, point de départ du bonus).
+Chaque TP a deux branches : `tp-N-debut` (à compléter, voir `fil-rouge/ENONCE.md`) et `tp-N-corrige` (le TP5 a aussi `tp-5-milieu` : les deux pages faites à la main, point de départ du bonus ; le TP6 a aussi `tp-6-corrige-bonus` : le corrigé avec les bonus, `tp-6-corrige` s'arrêtant au TP lui-même).
 
 ```bash
 git switch tp-1-debut

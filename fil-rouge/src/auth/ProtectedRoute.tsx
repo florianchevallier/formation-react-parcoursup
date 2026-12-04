@@ -44,15 +44,9 @@ export function ProtectedRoute({ element, permissionAction }: Props) {
   return element
 }
 
-interface PropsSiPermission {
-  action: PermissionAction
-  children: ReactNode
-  sinon?: ReactNode
-}
-
-/** Bonus 2 : n'affiche ses enfants que si l'utilisateur a la permission (sinon `sinon`, ou rien). */
-export function SiPermission({ action, children, sinon }: PropsSiPermission) {
-  const { peut } = usePermissions()
-  if (!peut(action)) return sinon
+/** TODO TP6 bonus 2 : n'afficher children que si l'utilisateur a la permission `action`, sinon `sinon` (ou rien). */
+export function SiPermission({ action, children, sinon = null }: { action: PermissionAction; children: ReactNode; sinon?: ReactNode }) {
+  void action
+  void sinon
   return children
 }
