@@ -42,10 +42,7 @@ export default function FormationEditionPage() {
         formData={formation}
         onSubmit={enregistrer}
       />
-      {/* Bonus 2 : revenir au détail sans rien envoyer */}
-      <button type="button" onClick={() => navigate('..', { relative: 'path' })}>
-        Annuler
-      </button>
+      {/* TODO bonus 2 : un bouton « Annuler » (type="button") qui revient au détail sans rien envoyer */}
     </section>
   )
 }
