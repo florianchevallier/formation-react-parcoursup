@@ -1,5 +1,5 @@
 # Fichiers de fil-rouge/ présents au TP5 (début et corrigé)
-# TP5 (03/12), trois états : debut = la couche du TP4 (api/, useFormations, useChargement), fournie par debut/ ;
+# TP5 (03/12), trois états : debut = les deux pages sans chargement (un useState et un TODO) ;
 # milieu = chaque page fait son fetch à la main ; corrige = ces fetch factorisés dans api/fetchWrapper.ts (requete) et api/useApi.ts.
 src/App.tsx
 src/components/EnTete.tsx

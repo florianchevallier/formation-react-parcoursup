@@ -12,7 +12,7 @@ git switch tp-5-debut
 npm run fil-rouge
 ```
 
-Ouvrez http://localhost:5173/formations : la liste s'affiche, chargée par `useFormations()` (le TP d'hier). C'est cet appel que vous remplacez.
+Ouvrez http://localhost:5173/formations : la page affiche « Chargement… », et rien n'arrive. Le state est là, mais personne ne le remplit : c'est votre travail.
 
 ## 2. Où vous travaillez
 
@@ -28,7 +28,7 @@ Kinto range la liste dans un champ `data` : `{ "data": [ … ] }`.
 
 ## 3. À faire
 
-1. Dans `FormationsPage.tsx`, remplacez `useFormations()` par deux `useState` (`formations`, `erreur`) et un `useEffect` :
+1. Dans `FormationsPage.tsx`, gardez le `useState` (ajoutez son setter), ajoutez un `useState` pour l'erreur et un `useEffect` :
 
    ```tsx
    import { useEffect, useState } from 'react'
@@ -53,14 +53,14 @@ Kinto range la liste dans un champ `data` : `{ "data": [ … ] }`.
 
 2. Le rendu affiche un des trois états : l'erreur (`<p role="alert">Erreur : {erreur.message}</p>`), sinon « Chargement… », sinon `<ListeFiltrable formations={formations} />`. L'erreur d'abord : en cas d'erreur, vous n'avez pas de formations non plus.
 3. Testez `reponse.ok` : ajoutez `/zzz` au bout de l'adresse du `fetch`. L'écran doit afficher « Erreur : HTTP 404 ». Puis remettez l'adresse.
-4. **Le même dans `FormationDetailPage.tsx`** : remplacez `useFormation(id)` par le même trio. L'adresse : `` `${URL_FORMATIONS}/${id}` ``, avec `[id]` dans les dépendances de l'effet (une autre formation, un autre appel). Le rendu : `if (erreur) return <p role="alert">Erreur : {erreur.message}</p>`, puis `if (!f) return <p>Chargement…</p>` (gardez le nom `f` : le rendu s'en sert, `const [f, setFormation] = useState<Formation>()`). Supprimez l'import de `HttpError` et le bloc « introuvable » : `fetch` lève une simple `Error`. Plus aucune page n'utilise `useFormations` ni `useFormation`.
+4. **Le même dans `FormationDetailPage.tsx`** : même chose : le setter, l'erreur, l'effet (`const { mode, id } = useParams()`). L'adresse : `` `${URL_FORMATIONS}/${id}` ``, avec `[id]` dans les dépendances de l'effet (une autre formation, un autre appel). Le rendu : `if (erreur) return <p role="alert">Erreur : {erreur.message}</p>`, puis `if (!f) return <p>Chargement…</p>` (gardez le nom `f` : le rendu s'en sert, `const [f, setFormation] = useState<Formation>()`).
 
 ## 4. Fini quand
 
 - http://localhost:5173/formations affiche la liste, comme hier ;
 - la page d'une formation (cliquez sur BUT Informatique) s'affiche, avec son propre `fetch` ;
 - avec `/zzz` au bout de l'adresse du `fetch`, l'écran affiche « Erreur : HTTP 404 », et pas « Chargement… » pour toujours ;
-- facultatif, les deux tests du TP5 sont verts : `npm test -w fil-rouge -- tp5`.
+- facultatif, les tests sont verts : `npm test -w fil-rouge` (au départ, ceux du TP3, du TP4 et du TP5 sont rouges : rien ne charge).
 
 Pièges fréquents : `setFormations(corps)` au lieu de `corps.data` (« formations.filter is not a function ») ; le `[]` oublié à la fin de l'effet (l'onglet Réseau défile sans fin).
 
@@ -68,7 +68,7 @@ Pièges fréquents : `setFormations(corps)` au lieu de `corps.data` (« formatio
 
 ## Bonus (si vous avez fini)
 
-1. **Factoriser** : les deux pages répètent le même `fetch`. Partez de `tp-5-milieu` (`git stash`, puis `git switch tp-5-milieu`) : les deux pages y sont faites, et la couche d'hier (ApiContext, l'ancien fetchWrapper) est retirée. Rangez le `fetch` une fois :
+1. **Factoriser** : les deux pages répètent le même `fetch`. Partez de `tp-5-milieu` (`git stash`, puis `git switch tp-5-milieu`) : les deux pages y sont faites. Rangez le `fetch` une fois :
    - `api/fetchWrapper.ts` : une fonction `requete<T>(chemin, init, jeton?)` qui fait le `fetch` (adresse de base, en-tête `Content-Type`, `Authorization: Bearer` s'il y a un jeton), lève une `Error` si `!reponse.ok` (le `message` du corps, sinon `HTTP <statut>`), et renvoie `corps.data` ;
    - `api/useApi.ts` : un hook qui renvoie `{ get, patch }`, deux petites fonctions qui appellent `requete` (dans un `useMemo`, pour que l'objet ne change pas à chaque rendu) ;
    - dans les pages : `const api = useApi()`, puis `api.get<Formation[]>('/formations/records').then(setFormations).catch(setErreur)`, avec `[api]` en dépendances.
